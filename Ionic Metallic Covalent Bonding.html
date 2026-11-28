@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Lab: Ionic, Covalent, and Metallic Bonding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F4; --surface:#FFFFFF; --ink:#1C2A36; --muted:#56687A; --line:#C9D3DA;
+  --bench:#2F3D48; --bench-2:#3B4B58; --bench-ink:#E6EDF2; --bench-muted:#A9B8C4;
+  --accent:#0F6E75; --accent-ink:#FFFFFF; --led:#F2C230;
+  --ionic:#6B4FB3; --metallic:#9A6A22; --molecular:#2B7F51; --network:#2A6FB0;
+  --ok:#1F7A4D; --bad:#B23A3A; --warn:#8A5A00;
+  --ok-bg:#E3F3EA; --bad-bg:#F8E6E6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#141C23; --surface:#1D2831; --ink:#E4EBF0; --muted:#9AABB8; --line:#33434F;
+    --bench:#24303A; --bench-2:#2F3E4A;
+    --accent:#3BA7AE; --accent-ink:#08191B;
+    --ionic:#A991EC; --metallic:#DDA95E; --molecular:#62C58E; --network:#74ACE3;
+    --ok:#62C58E; --bad:#E58585; --warn:#E8B85A;
+    --ok-bg:#1B3528; --bad-bg:#3A2020;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:.4rem 0 .8rem}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* header */
+header{padding:34px 0 20px;border-bottom:1px solid var(--line)}
+.head-row{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.course{color:var(--muted);margin:0 0 6px}
+.sub{max-width:62ch;color:var(--muted);margin-top:10px}
+.setbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.setbox label{display:block;color:var(--muted);font-size:.85rem}
+.setbox select{margin-top:4px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.lede{max-width:70ch}
+
+/* bonding intro */
+.bonds{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.bond{background:var(--surface);border-radius:8px;padding:16px 16px 14px;border-top:6px solid var(--c)}
+.bond h3{color:var(--c)}
+.bond .who{font-weight:700;margin:.5rem 0 .2rem}
+.bond p{font-size:.95rem;margin:.3rem 0}
+.bond .ex{color:var(--muted);font-size:.9rem}
+.bond svg{display:block;width:100%;height:auto;margin:8px 0 4px}
+@media (max-width:980px){.bonds{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.bonds{grid-template-columns:1fr}}
+
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 24px;margin:14px 0 0;padding:0;list-style:none;font-size:.95rem}
+.tests li{padding-left:14px;border-left:3px solid var(--line)}
+.tests b{display:block}
+@media (max-width:800px){.tests{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.tests{grid-template-columns:1fr}}
+.safety{margin-top:16px;font-size:.95rem;color:var(--muted)}
+
+/* bench */
+.bench{display:grid;grid-template-columns:230px 1fr;gap:0;background:var(--bench);border-radius:14px;overflow:hidden;color:var(--bench-ink);margin-top:14px}
+.shelf{background:var(--bench-2);padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+.shelf h3{font-size:.95rem;color:var(--bench-muted);font-weight:500;padding:0 6px 4px}
+.sbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--bench-ink);border-radius:8px;padding:7px 8px;font-size:.92rem;line-height:1.2}
+.sbtn:hover{background:rgba(255,255,255,.06)}
+.sbtn[aria-pressed="true"]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+.sbtn .sw{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.sbtn .nm{flex:1}
+.sbtn .nm small{display:block;color:var(--bench-muted);font-size:.8rem}
+.sbtn .ct{font-size:.75rem;color:var(--bench-muted);white-space:nowrap}
+.sep{height:1px;background:rgba(255,255,255,.15);margin:6px 4px}
+.main{padding:14px 18px 18px;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--bench-ink);border-radius:999px;padding:6px 13px;font-size:.9rem}
+.tab:hover{background:rgba(255,255,255,.07)}
+.tab[aria-selected="true"]{background:var(--led);color:#2A2205;border-color:var(--led);font-weight:700}
+.nowtesting{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.nowtesting h3{font-size:1.35rem}
+.nowtesting .q{color:var(--bench-muted);font-size:.92rem;max-width:58ch}
+.stage{background:#22303A;border-radius:10px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{background:var(--led);color:#2A2205;border:0;border-radius:8px;padding:9px 15px;font-weight:700}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--bench-ink);border:1px solid rgba(255,255,255,.3);font-weight:400}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.readout{margin-top:12px;min-height:3.2em;background:rgba(0,0,0,.18);border-radius:8px;padding:10px 14px;font-size:.98rem}
+.readout b{color:#FFE28A}
+.readout .hint{color:var(--bench-muted)}
+@media (max-width:820px){.bench{grid-template-columns:1fr}.shelf{flex-direction:row;flex-wrap:wrap}.shelf h3{width:100%}.sbtn{width:auto;flex:1 1 150px}.sep{display:none}}
+
+/* scope */
+.scope{position:relative;background:#0E161C}
+.scope canvas{display:block;width:100%;aspect-ratio:8/5}
+.scope .mag{position:absolute;right:14px;top:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;color:#FFE28A;font-size:1.05rem;text-shadow:0 1px 2px #000}
+.scope .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--bench-ink);background:rgba(10,16,20,.86);font-size:1.05rem}
+.scope.zooming canvas{animation:zoomin 1.6s cubic-bezier(.2,.7,.2,1)}
+@keyframes zoomin{0%{transform:scale(.08);filter:blur(10px) brightness(1.8)}60%{filter:blur(2px)}100%{transform:scale(1);filter:none}}
+@media (prefers-reduced-motion:reduce){.scope.zooming canvas{animation:none}}
+
+/* data table */
+.tablewrap{overflow-x:auto;margin-top:12px;background:var(--surface);border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:1000px;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+th{background:var(--paper);font-weight:700;position:sticky;top:0}
+td.empty{color:var(--muted)}
+tr.unk td:first-child{font-weight:700}
+.reftable{min-width:0;max-width:640px}
+
+/* unknowns */
+.unks{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.ucard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ucard label{display:block;font-weight:700;margin:10px 0 4px;font-size:.95rem}
+.ucard select,.ucard textarea{width:100%;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.ucard textarea{min-height:90px;resize:vertical}
+.ucard .btn{margin-top:12px}
+.fb{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.95rem;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--ok-bg);color:var(--ok)}
+.fb.mixed{background:var(--bad-bg);color:var(--bad)}
+.meta{color:var(--muted);font-size:.85rem;margin-top:6px}
+@media (max-width:760px){.unks{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+
+ol.analysis{padding-left:1.4em;max-width:78ch}
+ol.analysis li{margin-bottom:.7rem}
+footer{padding:24px 0 40px;color:var(--muted);font-size:.85rem}
+.printbtn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;font-weight:700}
+
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .bench,.printbtn,#intro .bonds svg,.setbox select{display:none!important}
+  section{padding:12px 0;break-inside:avoid-page}
+  .tablewrap{overflow:visible;border:0}
+  table{min-width:0;font-size:8.5pt}
+  .ucard textarea{border:1px solid #888}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-row">
+    <div>
+      <p class="course">Accelerated Chemistry virtual lab</p>
+      <h1>What holds it together?</h1>
+      <p class="sub">Run the same set of tests on eight known substances, find the patterns for each type of bonding, then use those patterns to identify two unknowns.</p>
+    </div>
+    <div class="setbox">
+      <label for="setSel">Unknown set (from your teacher)</label>
+      <select id="setSel">
+        <option value="A">Set A</option>
+        <option value="B">Set B</option>
+        <option value="C">Set C</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="intro">
+  <div class="wrap">
+    <h2>Four ways atoms hold together</h2>
+    <p class="lede">The type of bond (or the forces between particles) decides how a substance behaves. Read these before you start. Your job in the lab is to discover which properties go with each type.</p>
+    <div class="bonds">
+      <article class="bond" style="--c:var(--ionic)">
+        <h3>Ionic</h3>
+        <svg viewBox="0 0 160 70" aria-hidden="true">
+          <g font-family="sans-serif" font-size="11" text-anchor="middle" font-weight="700">
+          <circle cx="30" cy="35" r="13" fill="#8E6CD9"/><text x="30" y="39" fill="#fff">Na</text>
+          <path d="M48 35 h52" stroke="currentColor" stroke-width="2" marker-end="url(#arrowHead)" opacity=".7"/>
+          <text x="74" y="27" font-size="10" fill="currentColor" font-weight="400">e⁻</text>
+          <circle cx="126" cy="35" r="20" fill="#3FAE6A"/><text x="126" y="39" fill="#fff">Cl</text>
+          </g>
+          <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        </svg>
+        <p class="who">Metal + nonmetal</p>
+        <p>The metal transfers electrons to the nonmetal. The resulting positive and negative ions attract each other and pack into a repeating 3-D crystal lattice. There are no separate molecules; the smallest ratio of ions is the formula unit.</p>
+        <p class="ex">Examples: NaCl, CaCl₂</p>
+      </article>
+      <article class="bond" style="--c:var(--molecular)">
+        <h3>Molecular (covalent)</h3>
+        <svg viewBox="0 0 160 70" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="2.5" opacity=".75"><line x1="34" y1="35" x2="58" y2="35"/><line x1="102" y1="35" x2="126" y2="35"/></g>
+          <line x1="66" y1="35" x2="94" y2="35" stroke="currentColor" stroke-dasharray="3 4" stroke-width="2" opacity=".55"/>
+          <circle cx="30" cy="35" r="10" fill="#5FA37A"/><circle cx="58" cy="35" r="10" fill="#5FA37A"/>
+          <circle cx="102" cy="35" r="10" fill="#5FA37A"/><circle cx="130" cy="35" r="10" fill="#5FA37A"/>
+        </svg>
+        <p class="who">Nonmetals only</p>
+        <p>Atoms share electrons in strong covalent bonds, forming separate, neutral molecules. The molecules are held to each other only by much weaker intermolecular forces.</p>
+        <p class="ex">Examples: sugar, wax, ethanol</p>
+      </article>
+      <article class="bond" style="--c:var(--network)">
+        <h3>Network covalent</h3>
+        <svg viewBox="0 0 160 70" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="2" opacity=".6">
+            <path d="M10 15H150M10 35H150M10 55H150M30 5V65M60 5V65M90 5V65M120 5V65"/>
+          </g>
+          <g fill="#5C8FC4"><circle cx="30" cy="15" r="6"/><circle cx="60" cy="15" r="6"/><circle cx="90" cy="15" r="6"/><circle cx="120" cy="15" r="6"/><circle cx="30" cy="35" r="6"/><circle cx="60" cy="35" r="6"/><circle cx="90" cy="35" r="6"/><circle cx="120" cy="35" r="6"/><circle cx="30" cy="55" r="6"/><circle cx="60" cy="55" r="6"/><circle cx="90" cy="55" r="6"/><circle cx="120" cy="55" r="6"/></g>
+        </svg>
+        <p class="who">Nonmetals (often C or Si)</p>
+        <p>Every atom is covalently bonded to its neighbors in one giant, continuous network. There are no separate molecules: the whole crystal is essentially one huge molecule.</p>
+        <p class="ex">Examples: quartz (SiO₂), diamond</p>
+      </article>
+      <article class="bond" style="--c:var(--metallic)">
+        <h3>Metallic</h3>
+        <svg viewBox="0 0 160 70" aria-hidden="true">
+          <g fill="#B8C2CB" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle">
+            <circle cx="30" cy="20" r="11"/><circle cx="65" cy="20" r="11"/><circle cx="100" cy="20" r="11"/><circle cx="135" cy="20" r="11"/>
+            <circle cx="30" cy="52" r="11"/><circle cx="65" cy="52" r="11"/><circle cx="100" cy="52" r="11"/><circle cx="135" cy="52" r="11"/>
+            <g fill="#2A3640"><text x="30" y="24">+</text><text x="65" y="24">+</text><text x="100" y="24">+</text><text x="135" y="24">+</text><text x="30" y="56">+</text><text x="65" y="56">+</text><text x="100" y="56">+</text><text x="135" y="56">+</text></g>
+          </g>
+          <g fill="#E8B930"><circle cx="47" cy="36" r="3"/><circle cx="84" cy="31" r="3"/><circle cx="118" cy="40" r="3"/><circle cx="12" cy="37" r="3"/><circle cx="150" cy="34" r="3"/><circle cx="80" cy="64" r="3"/><circle cx="48" cy="6" r="3"/></g>
+        </svg>
+        <p class="who">Metals only</p>
+        <p>Metal atoms release their valence electrons into a shared “sea” of delocalized electrons. The positive metal ions are held together by their attraction to that mobile electron sea.</p>
+        <p class="ex">Examples: aluminum, copper</p>
+      </article>
+    </div>
+
+    <h3 style="margin-top:26px">Tests you will run</h3>
+    <ul class="tests">
+      <li><b>Observation</b>Phase at room temperature, appearance, and luster.</li>
+      <li><b>Hammer test</b>Does it shatter, flatten, crush, or resist?</li>
+      <li><b>Conductivity</b>As a solid, as a liquid (molten), and dissolved in water (aqueous).</li>
+      <li><b>Melting point</b>Heat the sample and watch the heating curve.</li>
+      <li><b>Solubility</b>In water (polar) and in hexane (nonpolar).</li>
+      <li><b>Super-zoom</b>A not-quite-real microscope that shows the particles.</li>
+    </ul>
+    <p class="safety">In a real lab: goggles and aprons at all times, hexane only in the fume hood (flammable), and never touch the furnace or crucible.</p>
+  </div>
+</section>
+
+<section id="lab">
+  <div class="wrap">
+    <h2>Lab bench</h2>
+    <p class="lede">Pick a substance from the shelf, then choose a test. Results go into the data table below automatically. Some tests need an earlier one first: you can only test molten conductivity after melting the sample, and aqueous conductivity after dissolving it.</p>
+    <div class="bench">
+      <nav class="shelf" id="shelf" aria-label="Substances"></nav>
+      <div class="main">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="nowtesting"><h3 id="nowName"></h3><span class="q" id="stationQ"></span></div>
+        <div class="stage" id="stage"></div>
+        <div class="controls" id="controls"></div>
+        <div class="readout" id="readout" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Data table</h2>
+      <button class="printbtn" onclick="window.print()">Print data and answers</button>
+    </div>
+    <div class="tablewrap"><table id="dataTable"></table></div>
+  </div>
+</section>
+
+<section id="unknowns">
+  <div class="wrap">
+    <h2>Identify the unknowns</h2>
+    <div class="cols">
+      <div>
+        <p>Run every test on both unknowns. Compare their results to the patterns you found for the known substances to decide the type of bonding, then use the melting point to pick the identity from the list. The super-zoom stays locked for an unknown until you correctly name its bonding type.</p>
+      </div>
+      <div>
+        <table class="reftable" id="refTable"></table>
+      </div>
+    </div>
+    <div class="unks" id="unkCards"></div>
+  </div>
+</section>
+
+<section id="analysis">
+  <div class="wrap">
+    <h2>Analysis</h2>
+    <ol class="analysis">
+      <li>Which known substances were ionic? Use at least three properties from your data table to support your answer.</li>
+      <li>Describe how the conductivity of an ionic compound changes from solid to liquid to aqueous. Use what the super-zoom showed to explain each result.</li>
+      <li>Aluminum and copper conduct as solids, but sodium chloride does not. Both contain positive ions. What is different at the particle level?</li>
+      <li>Sucrose and sodium chloride both dissolve in water, but only one solution conducts. Explain why, in terms of the particles present in each solution.</li>
+      <li>Paraffin wax melts at 58 °C and quartz melts at 1713 °C, yet both contain only covalent bonds. What must be broken to melt each one, and why does that explain the huge difference?</li>
+      <li>In the hammer test, ionic crystals shatter but metals flatten. Explain using what happens when one layer of particles is shifted past another.</li>
+      <li>Paraffin dissolved in hexane but not in water, while the salts did the opposite. Explain using the idea of “like dissolves like.”</li>
+      <li>Write a claim, evidence, and reasoning paragraph for each unknown: its bonding type, its identity, and the data that prove it.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Virtual lab simulation. Melting points are literature values at 1 atm; sucrose decomposes (caramelizes) rather than melting cleanly.</div></footer>
+
+<script>
+/* ============ DATA ============ */
+const SUBS = {
+  nacl:{name:'Sodium chloride',formula:'NaCl',type:'ionic',phase:'Solid',look:'cubes',sw:'#F2F4F6',appear:'White cubic crystals; no luster',hammer:'shatter',mp:801,condS:'N',condL:'Y',solW:'Y',condAq:'Y',solH:'N',zoom:{cat:'Na⁺',an:'Cl⁻',catC:'#8E6CD9',anC:'#3FAE6A',ratio:1}},
+  cacl2:{name:'Calcium chloride',formula:'CaCl₂',type:'ionic',phase:'Solid',look:'grains',sw:'#EDEDE6',appear:'White granular pellets; no luster',hammer:'shatter',mp:772,condS:'N',condL:'Y',solW:'Y',condAq:'Y',solH:'N',zoom:{cat:'Ca²⁺',an:'Cl⁻',catC:'#D9A441',anC:'#3FAE6A',ratio:2}},
+  sucrose:{name:'Sucrose (sugar)',formula:'C₁₂H₂₂O₁₁',type:'molecular',phase:'Solid',look:'grains',sw:'#FAF8F2',appear:'White crystalline granules; no luster',hammer:'crush',mp:186,decomp:true,condS:'N',condL:'N',solW:'Y',condAq:'N',solH:'N',zoom:{shape:'sucrose'}},
+  paraffin:{name:'Paraffin wax',formula:'C₂₅H₅₂',type:'molecular',phase:'Solid',look:'waxy',sw:'#EFE9D8',appear:'White, soft, waxy solid; dull',hammer:'smear',mp:58,condS:'N',condL:'N',solW:'N',condAq:'N',solH:'Y',float:true,zoom:{shape:'chain'}},
+  ethanol:{name:'Ethanol',formula:'C₂H₅OH',type:'molecular',phase:'Liquid',look:'liquid',sw:'#BFDDF0',appear:'Clear, colorless liquid; sharp odor',hammer:'na',mp:-114,liquid:true,condS:'N/A',condL:'N',solW:'Y',condAq:'N',solH:'Y',zoom:{shape:'ethanol'}},
+  al:{name:'Aluminum',formula:'Al',type:'metallic',phase:'Solid',look:'metal',sw:'#B9C3CC',appear:'Silvery-gray pellets; shiny metallic luster',hammer:'flatten',mp:660,condS:'Y',condL:'Y',solW:'N',condAq:'N',solH:'N',zoom:{ion:'Al³⁺',c:'#AEB9C3'}},
+  cu:{name:'Copper',formula:'Cu',type:'metallic',phase:'Solid',look:'copper',sw:'#C8763E',appear:'Reddish-orange wire pieces; shiny metallic luster',hammer:'flatten',mp:1085,condS:'Y',condL:'Y',solW:'N',condAq:'N',solH:'N',zoom:{ion:'Cu²⁺',c:'#D4834A'}},
+  sio2:{name:'Silicon dioxide (quartz)',formula:'SiO₂',type:'network',phase:'Solid',look:'quartz',sw:'#DDEAF2',appear:'Clear, glassy six-sided crystals',hammer:'none',mp:1713,condS:'N',condL:'N',solW:'N',condAq:'N',solH:'N',zoom:{a:'Si',b:'O'}}
+};
+const UNKSETS = {
+  A:{
+    unkX:{id:'kbr',name:'Potassium bromide',formula:'KBr',type:'ionic',phase:'Solid',look:'cubes',sw:'#F0F0F0',appear:'White crystalline solid; no luster',hammer:'shatter',mp:734,condS:'N',condL:'Y',solW:'Y',condAq:'Y',solH:'N',zoom:{cat:'K⁺',an:'Br⁻',catC:'#B07CE0',anC:'#B5523B',ratio:1}},
+    unkY:{id:'naph',name:'Naphthalene',formula:'C₁₀H₈',type:'molecular',phase:'Solid',look:'flakes',sw:'#F6F6F2',appear:'White crystalline flakes; strong mothball odor',hammer:'crush',mp:80,condS:'N',condL:'N',solW:'N',condAq:'N',solH:'Y',zoom:{shape:'naph'}}
+  },
+  B:{
+    unkX:{id:'sn',name:'Tin',formula:'Sn',type:'metallic',phase:'Solid',look:'metal',sw:'#A9B1B8',appear:'Silvery-gray granules; shiny metallic luster',hammer:'flatten',mp:232,condS:'Y',condL:'Y',solW:'N',condAq:'N',solH:'N',zoom:{ion:'Sn²⁺',c:'#9FA9B2'}},
+    unkY:{id:'ki',name:'Potassium iodide',formula:'KI',type:'ionic',phase:'Solid',look:'cubes',sw:'#F3F3EE',appear:'White crystalline solid; no luster',hammer:'shatter',mp:681,condS:'N',condL:'Y',solW:'Y',condAq:'Y',solH:'N',zoom:{cat:'K⁺',an:'I⁻',catC:'#B07CE0',anC:'#7A4BA0',ratio:1}}
+  },
+  C:{
+    unkX:{id:'mg',name:'Magnesium',formula:'Mg',type:'metallic',phase:'Solid',look:'metal',sw:'#C3CBD2',appear:'Silvery-gray ribbon pieces; shiny metallic luster',hammer:'flatten',mp:650,condS:'Y',condL:'Y',solW:'N',condAq:'N',solH:'N',zoom:{ion:'Mg²⁺',c:'#BCC6CF'}},
+    unkY:{id:'stearic',name:'Stearic acid',formula:'C₁₈H₃₆O₂',type:'molecular',phase:'Solid',look:'waxy',sw:'#F3EFE2',appear:'White waxy flakes; dull',hammer:'smear',mp:69,condS:'N',condL:'N',solW:'N',condAq:'N',solH:'Y',float:true,zoom:{shape:'stearic'}}
+  }
+};
+const CANDIDATES = [
+  ['glucose','Glucose','C₆H₁₂O₆',146],['kbr','Potassium bromide','KBr',734],['ki','Potassium iodide','KI',681],
+  ['licl','Lithium chloride','LiCl',605],['mg','Magnesium','Mg',650],['naph','Naphthalene','C₁₀H₈',80],
+  ['pb','Lead','Pb',327],['stearic','Stearic acid','C₁₈H₃₆O₂',69],['sn','Tin','Sn',232],['zn','Zinc','Zn',420]
+];
+const ORDER = ['nacl','cacl2','sucrose','paraffin','ethanol','al','cu','sio2','unkX','unkY'];
+const TYPE_LABEL = {ionic:'Ionic',molecular:'Molecular covalent',network:'Network covalent',metallic:'Metallic'};
+const HAMMER = {
+  shatter:['Shatters (brittle)','The crystal is hard but brittle: it shatters into smaller pieces with flat, angular faces.'],
+  flatten:['Flattens (malleable)','The sample dents and flattens without breaking. It is malleable.'],
+  crush:['Crushes easily (soft)','Very little force needed: the crystals crush into a fine powder.'],
+  smear:['Squashes/smears (very soft)','The sample squashes and smears like soft wax.'],
+  none:['No effect (very hard)','The hammer rings off the crystal. No visible damage; it is extremely hard.'],
+  na:['N/A (liquid)','It’s a liquid at room temperature, so there is nothing to hit. It just splashes.']
+};
+const COLS = [['phase','Phase at room temp'],['appear','Appearance / luster'],['hammer','Hammer test'],['mp','Melting point (°C)'],['condS','Conducts as solid?'],['condL','Conducts as liquid?'],['solW','Dissolves in water?'],['condAq','Conducts as aqueous?'],['solH','Dissolves in hexane?']];
+const STATIONS = [
+  ['observe','Observe','What phase is it in at room temperature, and what does it look like?'],
+  ['hammer','Hammer test','How does it respond when struck?'],
+  ['condSolid','Conductivity (solid)','Does it conduct electricity as a solid?'],
+  ['melt','Melting point','At what temperature does it melt? Then: does the liquid conduct?'],
+  ['sol','Solubility','Does it dissolve in water? In hexane? Does the water solution conduct?'],
+  ['zoom','Super-zoom','What do the particles look like?']
+];
+
+/* ============ STATE ============ */
+const params = new URLSearchParams(location.search);
+let SET = (params.get('set')||'A').toUpperCase(); if(!UNKSETS[SET]) SET='A';
+let current = 'nacl', station = 'observe', busy = false;
+let rec = {}; ORDER.forEach(id=>rec[id]={});
+let unk = {unkX:{tries:0,unlocked:false},unkY:{tries:0,unlocked:false}};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function getSub(id){
+  if(id.startsWith('unk')){
+    const s = UNKSETS[SET][id];
+    return Object.assign({}, s, {key:id, unknown:true, dname:id==='unkX'?'Unknown X':'Unknown Y', dformula:'?'});
+  }
+  return Object.assign({}, SUBS[id], {key:id, dname:SUBS[id].name, dformula:SUBS[id].formula});
+}
+function $(id){return document.getElementById(id)}
+function setRec(id, field, val){ rec[id][field]=val; renderTable(); renderShelf(); }
+function say(html){ $('readout').innerHTML = html; }
+
+/* ============ SHELF / TABS ============ */
+function renderShelf(){
+  const sh = $('shelf');
+  let h = '<h3>Known substances</h3>';
+  ORDER.forEach(id=>{
+    if(id==='unkX') h += '<div class="sep"></div><h3>Unknowns (Set '+SET+')</h3>';
+    const s = getSub(id);
+    const n = COLS.filter(c=>rec[id][c[0]]!==undefined).length;
+    h += `<button class="sbtn" data-id="${id}" aria-pressed="${id===current}"><span class="sw" style="background:${s.sw}"></span><span class="nm">${s.dname}<small>${s.dformula}</small></span><span class="ct">${n}/9</span></button>`;
+  });
+  sh.innerHTML = h;
+  sh.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>{ if(busy) return; current=b.dataset.id; renderShelf(); renderStation(); });
+}
+function renderTabs(){
+  $('tabs').innerHTML = STATIONS.map(s=>`<button class="tab" role="tab" data-st="${s[0]}" aria-selected="${s[0]===station}">${s[1]}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ if(busy) return; station=b.dataset.st; renderTabs(); renderStation(); });
+}
+
+/* ============ TABLES ============ */
+function renderTable(){
+  let h = '<thead><tr><th>Substance</th>'+COLS.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>';
+  ORDER.forEach(id=>{
+    const s = getSub(id);
+    h += `<tr class="${s.unknown?'unk':''}"><td>${s.dname}<br><span style="color:var(--muted)">${s.dformula}</span></td>`;
+    COLS.forEach(c=>{ const v = rec[id][c[0]]; h += v===undefined ? '<td class="empty">—</td>' : `<td>${v}</td>`; });
+    h += '</tr>';
+  });
+  $('dataTable').innerHTML = h+'</tbody>';
+}
+function renderRef(){
+  let h = '<thead><tr><th>Possible identity</th><th>Formula</th><th>Melting point (°C)</th></tr></thead><tbody>';
+  CANDIDATES.forEach(c=>h+=`<tr><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`);
+  $('refTable').innerHTML = h+'</tbody>';
+}
+function renderUnkCards(){
+  const opts = '<option value="">Choose…</option>'+CANDIDATES.map(c=>`<option value="${c[0]}">${c[1]} (${c[2]})</option>`).join('');
+  $('unkCards').innerHTML = ['unkX','unkY'].map(id=>{
+    const nm = id==='unkX'?'Unknown X':'Unknown Y';
+    return `<div class="ucard"><h3>${nm}</h3>
+      <label for="${id}-type">Type of bonding</label>
+      <select id="${id}-type"><option value="">Choose…</option><option value="ionic">Ionic</option><option value="molecular">Molecular covalent</option><option value="network">Network covalent</option><option value="metallic">Metallic</option></select>
+      <label for="${id}-ident">Identity</label><select id="${id}-ident">${opts}</select>
+      <label for="${id}-ev">Evidence (which results told you?)</label><textarea id="${id}-ev" placeholder="Example: It conducted as a liquid but not as a solid, so…"></textarea>
+      <button class="btn" data-u="${id}">Check my identification</button>
+      <div class="fb" id="${id}-fb" aria-live="polite"></div><div class="meta" id="${id}-meta">Attempts: 0</div></div>`;
+  }).join('');
+  $('unkCards').querySelectorAll('button').forEach(b=>b.onclick=()=>checkUnknown(b.dataset.u));
+}
+function checkUnknown(id){
+  const s = getSub(id), fb = $(id+'-fb');
+  const done = COLS.filter(c=>rec[id][c[0]]!==undefined).length;
+  if(done<9){ fb.className='fb show mixed'; fb.textContent=`Finish every test first: ${done} of 9 results recorded for ${s.dname}.`; return; }
+  const t = $(id+'-type').value, i = $(id+'-ident').value;
+  if(!t||!i){ fb.className='fb show mixed'; fb.textContent='Choose both a bonding type and an identity.'; return; }
+  unk[id].tries++;
+  const okT = t===s.type, okI = i===s.id;
+  if(okT) unk[id].unlocked = true;
+  fb.className = 'fb show '+(okT&&okI?'good':'mixed');
+  fb.innerHTML = `Bonding type: ${okT?'correct ✓':'not yet ✗'}<br>Identity: ${okI?'correct ✓':'not yet ✗'}`+
+    (okT?`<br>Super-zoom unlocked for ${s.dname}. Use it to confirm your reasoning at the particle level.`:'<br>Compare its conductivity pattern with your known substances again.');
+  $(id+'-meta').textContent = 'Attempts: '+unk[id].tries;
+  if(current===id && station==='zoom') renderStation();
+}
+
+/* ============ SVG HELPERS ============ */
+const DEFS = `<defs>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset=".45" stop-color="#A9B4BE"/><stop offset=".7" stop-color="#DCE3E9"/><stop offset="1" stop-color="#7D8994"/></linearGradient>
+  <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7C49A"/><stop offset=".5" stop-color="#C46A33"/><stop offset="1" stop-color="#8A4420"/></linearGradient>
+  <radialGradient id="gMolten" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".5" stop-color="#FFB347"/><stop offset="1" stop-color="#E0561B"/></radialGradient>
+  <radialGradient id="gHalo"><stop offset="0" stop-color="#FFE27A" stop-opacity=".95"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".2" stop-color="#FFFFFF" stop-opacity=".05"/><stop offset=".85" stop-color="#FFFFFF" stop-opacity=".04"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".2"/></linearGradient>
+  <linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4955"/><stop offset="1" stop-color="#26323B"/></linearGradient>
+</defs>`;
+function benchBG(){ return `<rect width="600" height="320" fill="#22303A"/><rect y="282" width="600" height="38" fill="url(#gBench)"/><line x1="0" y1="282" x2="600" y2="282" stroke="#4D5E6B"/>`; }
+
+function moltenFill(s){
+  if(s.type==='metallic'||s.type==='network') return 'url(#gMolten)';
+  if(s.type==='ionic') return 'url(#gMolten)';
+  if(s.liquid) return 'rgba(190,220,240,.65)';
+  return 'rgba(238,228,196,.85)';
+}
+/* sample glyph centred at cx, sitting on y=base */
+function glyph(s, cx, base, k=1, state='solid'){
+  let g = '';
+  if(state==='liquid' || (s.liquid && state==='solid')){
+    g = `<ellipse cx="0" cy="-5" rx="40" ry="8" fill="${s.liquid?'rgba(190,220,240,.6)':moltenFill(s)}" stroke="rgba(255,255,255,.35)"/>`;
+  } else if(state==='frozen'){
+    g = `<ellipse cx="0" cy="-6" rx="38" ry="9" fill="#E8F2F8" stroke="#A9C6D8"/><path d="M-20 -8 l8 -3 M6 -9 l9 2" stroke="#fff" stroke-width="1.5"/>`;
+  } else if(state==='char'){
+    g = `<ellipse cx="0" cy="-6" rx="36" ry="9" fill="#3A2412"/><circle cx="-12" cy="-9" r="3" fill="#5A3A1E"/><circle cx="10" cy="-8" r="2.5" fill="#5A3A1E"/>`;
+  } else if(state==='shatter'){
+    const P=[[-44,-4,8],[-30,-6,10],[-14,-4,7],[2,-5,9],[18,-4,6],[32,-6,8],[46,-4,6],[-22,-12,6],[10,-13,7]];
+    P.forEach(p=>g+=`<rect x="${p[0]-p[2]/2}" y="${p[1]-p[2]/2}" width="${p[2]}" height="${p[2]*.8}" transform="rotate(${p[0]*3} ${p[0]} ${p[1]})" fill="${s.sw}" stroke="#7E8B95" stroke-width=".8"/>`);
+  } else if(state==='flat'){
+    g = `<ellipse cx="0" cy="-3.5" rx="44" ry="4.5" fill="${s.look==='copper'?'url(#gCopper)':'url(#gMetal)'}" stroke="#56626C" stroke-width=".8"/>`;
+  } else if(state==='powder'){
+    g = `<path d="M-40 0 Q-20 -12 0 -13 Q20 -12 40 0Z" fill="${s.sw}" stroke="#9AA4AC" stroke-width=".8"/>`;
+    for(let i=0;i<14;i++) g+=`<circle cx="${-34+i*5}" cy="${-3-(i%3)*2}" r="1.2" fill="#C7CED3"/>`;
+  } else if(state==='smear'){
+    g = `<path d="M-46 0 C-40 -8 -10 -10 6 -9 C26 -8 44 -5 48 0Z" fill="${s.sw}" stroke="#BDB49C" stroke-width=".8"/>`;
+  } else {
+    switch(s.look){
+      case 'cubes': [[-26,-15,16],[-6,-19,20],[16,-15,16],[-14,-31,14],[6,-35,13]].forEach(c=>g+=`<rect x="${c[0]-c[2]/2}" y="${c[1]-c[2]/2+2}" width="${c[2]}" height="${c[2]}" fill="${s.sw}" stroke="#8D9AA4"/><path d="M${c[0]-c[2]/2+2} ${c[1]-c[2]/2+4} h${c[2]-6}" stroke="#fff" stroke-width="1.5"/>`); break;
+      case 'grains': for(let i=0;i<18;i++){const x=-34+(i%9)*8.5+(i>8?4:0), y=-6-(i>8?9:0)-(i%2)*3; g+=`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" rx="1.5" transform="rotate(${i*23} ${x} ${y})" fill="${s.sw}" stroke="#A3ACB3" stroke-width=".8"/>`;} break;
+      case 'flakes': [[-28,-6],[-12,-9],[4,-6],[20,-8],[34,-5],[-18,-18],[10,-19]].forEach((p,i)=>g+=`<path d="M${p[0]-8} ${p[1]} l5 -6 l9 1 l3 6 l-6 4z" transform="rotate(${i*31} ${p[0]} ${p[1]})" fill="${s.sw}" stroke="#A7AFB5" stroke-width=".8"/>`); break;
+      case 'waxy': g = `<path d="M-38 0 C-42 -22 -20 -32 0 -30 C24 -32 40 -20 38 0Z" fill="${s.sw}" stroke="#BFB79F"/><path d="M-22 -20 C-12 -26 6 -26 16 -22" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`; break;
+      case 'metal': [[-26,-8],[-8,-9],[10,-8],[28,-8],[-17,-22],[2,-23],[19,-21]].forEach(p=>g+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="7.5" fill="url(#gMetal)" stroke="#5F6B75" stroke-width=".8"/>`); break;
+      case 'copper': [[-36,-6,30,-10],[-30,-16,26,-22],[-24,-26,20,-30]].forEach(l=>g+=`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="url(#gCopper)" stroke-width="6" stroke-linecap="round"/>`); break;
+      case 'quartz': [[-22,0,14,44],[0,0,16,54],[22,0,13,40]].forEach(q=>{const [x,y,w,h]=q; g+=`<path d="M${x-w/2} ${y} V${y-h+10} L${x} ${y-h} L${x+w/2} ${y-h+10} V${y}Z" fill="rgba(225,238,248,.75)" stroke="#9EC0D6"/><path d="M${x} ${y} V${y-h}" stroke="#fff" stroke-opacity=".5"/>`;}); break;
+    }
+  }
+  return `<g transform="translate(${cx} ${base}) scale(${k})">${g}</g>`;
+}
+
+/* conductivity tester */
+let rig = null;
+function testerSVG(o){
+  rig = o; o.len = o.len||80;
+  const sx1=o.tx+30, sx2=o.tx+80, sy=o.ty+56;
+  return `<g>
+    <path id="w1" d="" stroke="#D84B3E" stroke-width="2.5" fill="none"/><path id="w2" d="" stroke="#222" stroke-width="2.5" fill="none"/>
+    <circle id="halo" cx="${o.tx+55}" cy="${o.ty-16}" r="40" fill="url(#gHalo)" opacity="0"/>
+    <rect x="${o.tx}" y="${o.ty}" width="110" height="56" rx="8" fill="#E5E9EC" stroke="#8D99A3"/>
+    <text x="${o.tx+55}" y="${o.ty+22}" text-anchor="middle" font-size="11" fill="#2F3D48" font-family="sans-serif" font-weight="700">Conductivity</text>
+    <text id="meter" x="${o.tx+55}" y="${o.ty+42}" text-anchor="middle" font-size="12" fill="#2F3D48" font-family="sans-serif">ready</text>
+    <rect x="${o.tx+47}" y="${o.ty-6}" width="16" height="8" fill="#8D99A3"/>
+    <circle id="bulb" cx="${o.tx+55}" cy="${o.ty-16}" r="13" fill="#56636D" stroke="#BCC6CE"/>
+    <g id="probes"><rect x="${o.p1-2.5}" y="${o.py0}" width="5" height="${o.len}" rx="2" fill="#C9D1D7" stroke="#6E7A84"/><rect x="${o.p2-2.5}" y="${o.py0}" width="5" height="${o.len}" rx="2" fill="#C9D1D7" stroke="#6E7A84"/></g>
+  </g>`;
+}
+function setWires(off){
+  if(!rig) return; const o=rig, sy=o.ty+56, top=o.py0+off;
+  const p=(sx,px)=>`M${sx},${sy} C${sx},${sy+50} ${px},${top-60} ${px},${top}`;
+  $('w1').setAttribute('d',p(o.tx+35,o.p1)); $('w2').setAttribute('d',p(o.tx+75,o.p2));
+  $('probes').setAttribute('transform',`translate(0 ${off})`);
+}
+function animate(dur, step, done){
+  if(reduceMotion) dur = Math.min(dur,150);
+  const t0=performance.now();
+  function f(now){ const t=Math.min(1,(now-t0)/dur); step(t); if(t<1) requestAnimationFrame(f); else done&&done(); }
+  requestAnimationFrame(f);
+}
+const ease = t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function runConductivity(conducts, done){
+  busy=true; $('meter').textContent='testing…';
+  animate(650, t=>setWires(rig.dy*ease(t)), ()=>{
+    setTimeout(()=>{
+      $('bulb').setAttribute('fill', conducts?'#FFE27A':'#56636D');
+      $('halo').setAttribute('opacity', conducts?'1':'0');
+      $('meter').textContent = conducts?'CURRENT':'no current';
+      busy=false; done&&done();
+    }, 350);
+  });
+}
+
+/* ============ STATIONS ============ */
+function renderStation(){
+  stopZoom();
+  const s = getSub(current), r = rec[current];
+  $('nowName').textContent = s.dname + (s.unknown?'':' ('+s.formula+')');
+  $('stationQ').textContent = STATIONS.find(x=>x[0]===station)[2];
+  const stage=$('stage'), ctl=$('controls'); rig=null;
+  ({observe:stObserve,hammer:stHammer,condSolid:stCondSolid,melt:stMelt,sol:stSol,zoom:stZoom})[station](s,r,stage,ctl);
+}
+
+function stObserve(s,r,stage,ctl){
+  stage.innerHTML = `<svg viewBox="0 0 600 320">${DEFS}${benchBG()}
+    <ellipse cx="200" cy="282" rx="80" ry="10" fill="rgba(220,235,245,.25)" stroke="rgba(255,255,255,.4)"/>
+    ${glyph(s,200,280,1.5)}
+    <text x="200" y="306" text-anchor="middle" fill="#A9B8C4" font-size="12" font-family="sans-serif">watch glass</text>
+    <circle cx="430" cy="150" r="96" fill="#1A252D" stroke="#C9D1D7" stroke-width="10"/>
+    <clipPath id="mag"><circle cx="430" cy="150" r="91"/></clipPath>
+    <g clip-path="url(#mag)"><rect x="330" y="50" width="200" height="200" fill="#2C3A44"/>${glyph(s,430,215,3.2)}</g>
+    <rect x="490" y="226" width="20" height="78" rx="6" fill="#6A4B32" transform="rotate(-40 500 230)"/>
+    <text x="430" y="40" text-anchor="middle" fill="#A9B8C4" font-size="12" font-family="sans-serif">hand lens</text>
+  </svg>`;
+  ctl.innerHTML = `<button class="btn" id="go">Record observations</button>`;
+  $('go').onclick=()=>{
+    setRec(current,'phase',s.phase); setRec(current,'appear',s.appear);
+    say(`<b>Phase at room temperature:</b> ${s.phase.toLowerCase()}. <b>Appearance:</b> ${s.appear}.`);
+  };
+  say(r.phase?`<b>Recorded:</b> ${r.phase}; ${r.appear}.`:'<span class="hint">Look at the sample, then record what you see.</span>');
+}
+
+function stHammer(s,r,stage,ctl){
+  const done = r.hammer!==undefined;
+  const st = done ? ({shatter:'shatter',flatten:'flat',crush:'powder',smear:'smear',none:'solid',na:'solid'})[s.hammer] : 'solid';
+  stage.innerHTML = `<svg viewBox="0 0 600 320">${DEFS}${benchBG()}
+    <path d="M220 230 H380 L370 246 H340 L350 282 H250 L260 246 H230Z" fill="#4E5A63" stroke="#2A343B"/>
+    <rect x="220" y="226" width="160" height="6" fill="#6A7882"/>
+    <g id="samp">${glyph(s,300,226,1,st)}</g>
+    <g id="fx"></g>
+    <g id="hammer" transform="rotate(35 520 212)">
+      <rect x="330" y="186" width="190" height="10" rx="4" fill="#8B5E3C" stroke="#5E3E26"/>
+      <rect x="285" y="172" width="52" height="40" rx="4" fill="#7F8B94" stroke="#3E474E"/>
+    </g>
+  </svg>`;
+  ctl.innerHTML = `<button class="btn" id="go">Strike with hammer</button>`;
+  $('go').onclick=()=>{
+    if(busy) return; busy=true; const H=$('hammer');
+    animate(380, t=>H.setAttribute('transform',`rotate(${35-37*t*t} 520 212)`), ()=>{
+      const res=s.hammer;
+      const map={shatter:'shatter',flatten:'flat',crush:'powder',smear:'smear',none:'solid',na:'solid'};
+      $('samp').innerHTML = glyph(s,300,226,1,map[res]);
+      let fx='';
+      if(res==='none') fx=`<g stroke="#FFE27A" stroke-width="2"><path d="M270 196 l-14 -10"/><path d="M332 196 l14 -10"/><path d="M300 190 v-14"/></g>`;
+      if(res==='na') fx=`<g fill="rgba(190,220,240,.8)"><circle cx="262" cy="204" r="4"/><circle cx="338" cy="200" r="3"/><circle cx="250" cy="216" r="3"/><circle cx="352" cy="214" r="4"/></g>`;
+      if(res==='shatter') fx=`<g fill="${s.sw}" stroke="#7E8B95" stroke-width=".7"><rect x="244" y="206" width="6" height="5" transform="rotate(20 247 208)"/><rect x="356" y="204" width="7" height="6" transform="rotate(-25 359 207)"/><rect x="232" y="218" width="5" height="4"/></g>`;
+      $('fx').innerHTML=fx;
+      setTimeout(()=>animate(500, t=>H.setAttribute('transform',`rotate(${-2+37*t} 520 212)`), ()=>{busy=false;}),220);
+      setRec(current,'hammer',HAMMER[res][0]);
+      say(`<b>Result:</b> ${HAMMER[res][1]}`);
+    });
+  };
+  say(done?`<b>Recorded:</b> ${r.hammer}`:'<span class="hint">Give the sample one firm strike and watch what happens.</span>');
+}
+
+function stCondSolid(s,r,stage,ctl){
+  stage.innerHTML = `<svg viewBox="0 0 600 320">${DEFS}${benchBG()}
+    <ellipse cx="320" cy="280" rx="80" ry="10" fill="rgba(220,235,245,.25)" stroke="rgba(255,255,255,.4)"/>
+    ${glyph(s,320,278,1.3)}
+    ${testerSVG({tx:70,ty:50,p1:306,p2:334,py0:110,dy:Math.round(278-({cubes:42,grains:20,flakes:25,waxy:32,metal:30,copper:33,quartz:54})[s.look]*1.3-192),len:80})}
+  </svg>`;
+  setWires(0);
+  if(s.liquid){
+    ctl.innerHTML = `<button class="btn" id="go">Record as not applicable</button>`;
+    say('<span class="hint">This substance is a liquid at room temperature, so it can’t be tested as a solid here. Test it as a liquid at the melting point station.</span>');
+    $('go').onclick=()=>{ setRec(current,'condS','N/A (liquid at room temp)'); say('<b>Recorded:</b> N/A. Ethanol is a liquid at room temperature.'); };
+    return;
+  }
+  ctl.innerHTML = `<button class="btn" id="go">Touch probes to solid</button>`;
+  $('go').onclick=()=>{ if(busy) return; setWires(0); $('bulb').setAttribute('fill','#56636D'); $('halo').setAttribute('opacity','0');
+    runConductivity(s.condS==='Y', ()=>{ setRec(current,'condS',s.condS==='Y'?'Yes':'No'); say(s.condS==='Y'?'<b>The bulb lights.</b> The solid conducts electricity.':'<b>The bulb stays dark.</b> The solid does not conduct electricity.'); }); };
+  say(r.condS?`<b>Recorded:</b> conducts as solid: ${r.condS}`:'<span class="hint">Lower the probes onto the dry solid.</span>');
+}
+
+/* ---- melting point ---- */
+function stMelt(s,r,stage,ctl){
+  const cool = !!s.liquid;
+  const melted = r.mp!==undefined;
+  const cx=190;
+  const sampleState = melted ? (s.decomp?'char':(cool?'solid':'liquid')) : 'solid';
+  const T0=22, mp=s.mp;
+  const hi = cool?T0:mp, lo = cool?mp:T0;
+  const range = hi-lo; const yMin = cool? lo - range*.3 : lo - range*.06, yMax = cool? hi + range*.06 : hi + range*.3;
+  stage.innerHTML = `<svg viewBox="0 0 600 320">${DEFS}${benchBG()}
+    <!-- furnace / cooling stage -->
+    <rect x="${cx-90}" y="200" width="180" height="82" rx="8" fill="${cool?'#3E6A86':'#4A3A35'}" stroke="#1E262C"/>
+    <rect id="win" x="${cx-60}" y="230" width="120" height="30" rx="4" fill="${cool?'#9FD0EE':'#3A1F14'}" opacity="${cool?.4:1}"/>
+    <text x="${cx}" y="276" text-anchor="middle" font-size="11" fill="#E6EDF2" font-family="sans-serif">${cool?'cooling stage (liquid N₂ jacket)':'furnace'}</text>
+    <path d="M${cx-38} 160 L${cx+38} 160 L${cx+30} 200 L${cx-30} 200Z" fill="#D9D4CC" stroke="#8C857B"/>
+    <g id="msamp">${glyph(s,cx,197,.75,sampleState)}</g>
+    <g id="smoke"></g>
+    <path d="M${cx+60} 70 L${cx+14} 190" stroke="#B9C2C9" stroke-width="4"/>
+    <rect x="${cx+40}" y="34" width="96" height="44" rx="6" fill="#111A20" stroke="#5D6B76"/>
+    <text id="tread" x="${cx+88}" y="64" text-anchor="middle" font-size="20" fill="#FFE28A" font-family="sans-serif" font-weight="700">${melted?(mp)+'°':'22°'}</text>
+    ${s.decomp?'':testerSVG({tx:20,ty:40,p1:cx-12,p2:cx+12,py0:76,dy:36,len:80})}
+    <!-- graph -->
+    <rect x="370" y="22" width="216" height="248" rx="6" fill="#1A252D"/>
+    <line x1="418" y1="40" x2="418" y2="238" stroke="#8B9AA6"/><line x1="418" y1="238" x2="576" y2="238" stroke="#8B9AA6"/>
+    <text x="490" y="258" text-anchor="middle" font-size="11" fill="#A9B8C4" font-family="sans-serif">time</text>
+    <text x="382" y="140" text-anchor="middle" font-size="11" fill="#A9B8C4" font-family="sans-serif" transform="rotate(-90 382 140)">temperature (°C)</text>
+    <g id="ticks" font-size="9" fill="#8B9AA6" font-family="sans-serif"></g>
+    <polyline id="curve" fill="none" stroke="#FFE27A" stroke-width="2.5" points=""/>
+  </svg>`;
+  if(rig) setWires(0);
+  const gy = T=>238 - (T-yMin)/(yMax-yMin)*198, gx = t=>418 + t/7*154;
+  // ticks
+  let tk=''; const step = niceStep((yMax-yMin)/5);
+  for(let v=Math.ceil(yMin/step)*step; v<=yMax; v+=step) tk+=`<text x="414" y="${gy(v)+3}" text-anchor="end">${Math.round(v)}</text><line x1="418" x2="576" y1="${gy(v)}" y2="${gy(v)}" stroke="#2C3A44"/>`;
+  $('ticks').innerHTML = tk;
+  const label = cool?'Cool the sample':'Heat the sample';
+  const liqLabel = cool?'Test conductivity of the liquid':'Test molten conductivity';
+  ctl.innerHTML = `<button class="btn" id="go">${label}</button><button class="btn ghost" id="lc">${liqLabel}</button>`;
+  $('lc').disabled = !(melted || cool);
+  if(s.decomp) $('lc').textContent='Test molten conductivity';
+
+  $('go').onclick=()=>{
+    if(busy) return; busy=true; $('lc').disabled=true;
+    $('msamp').innerHTML = glyph(s,cx,197,.75,cool?'liquid':'solid');
+    const rate = (mp-T0)/4; // °C per sim second (negative if cooling)
+    const pts=[]; const total = s.decomp?4.6:7;
+    const Tat = t=>tempAt(t,mp,rate,s.decomp);
+    animate(total*700, u=>{
+      const t=u*total, T=Tat(t);
+      pts.push(`${gx(t).toFixed(1)},${gy(T).toFixed(1)}`);
+      $('curve').setAttribute('points',pts.join(' '));
+      $('tread').textContent = Math.round(T)+'°';
+      if(!cool){ const k=Math.min(1,(T-T0)/900); $('win').setAttribute('fill',`rgb(${58+k*197},${31+k*120},${20+k*20})`); }
+      if(t>=4 && t<5.6 && !s.decomp){
+        const f=(t-4)/1.6;
+        $('msamp').innerHTML = `<g opacity="${1-f}">${glyph(s,cx,197,.75,cool?'liquid':'solid')}</g><g opacity="${f}">${glyph(s,cx,197,.75,cool?'frozen':'liquid')}</g>`;
+      }
+      if(s.decomp && t>=4){
+        $('msamp').innerHTML = glyph(s,cx,197,.75,'char');
+        const f=(t-4)/.6; $('smoke').innerHTML = `<g fill="#9AA4AC" opacity="${.6*(1-f*.3)}"><circle cx="${cx-8}" cy="${150-f*30}" r="${8+f*6}"/><circle cx="${cx+10}" cy="${140-f*40}" r="${6+f*8}"/></g>`;
+      }
+    }, ()=>{
+      busy=false;
+      if(cool){
+        $('msamp').innerHTML = glyph(s,cx,197,.75,'liquid');
+        setRec(current,'mp', mp+' (freezing point)'); $('lc').disabled=false;
+        say(`<b>Freezing/melting point: ${mp} °C.</b> The temperature held steady at ${mp} °C while the liquid froze. Ethanol is a liquid at room temperature because its melting point is far below 22 °C. (Sample warmed back to room temperature.)`);
+      } else if(s.decomp){
+        setRec(current,'mp', mp+' (decomposes)');
+        say(`<b>At about ${mp} °C the sample browned, smoked, and charred.</b> It decomposed instead of melting cleanly. Record ${mp} °C (decomposes).`);
+        $('lc').disabled=false;
+      } else {
+        setRec(current,'mp', String(mp));
+        say(`<b>Melting point: ${mp} °C.</b> Notice the flat section of the heating curve: the temperature stayed at ${mp} °C until all of the solid had melted. The sample is now molten.`);
+        $('lc').disabled=false;
+      }
+    });
+  };
+  $('lc').onclick=()=>{
+    if(busy) return;
+    if(s.decomp){ setRec(current,'condL','No (decomposes)'); say('<b>No stable liquid forms.</b> The sugar charred before it could be tested; the brown melt that remains does not conduct.'); return; }
+    if(cool){
+      setWires(0); $('bulb').setAttribute('fill','#56636D'); $('halo').setAttribute('opacity','0');
+      runConductivity(false, ()=>{ setRec(current,'condL','No'); say('<b>The bulb stays dark.</b> Liquid ethanol does not conduct electricity.'); });
+      return;
+    }
+    setWires(0); $('bulb').setAttribute('fill','#56636D'); $('halo').setAttribute('opacity','0');
+    runConductivity(s.condL==='Y', ()=>{ setRec(current,'condL', s.condL==='Y'?'Yes':'No'); say(s.condL==='Y'?'<b>The bulb lights.</b> The molten (liquid) sample conducts electricity.':'<b>The bulb stays dark.</b> The molten sample does not conduct electricity.'); });
+  };
+  if(melted){
+    const pts=[]; const rate=(mp-T0)/4;
+    for(let t=0;t<= (s.decomp?4:7);t+=.1){ const T = tempAt(t,mp,rate,s.decomp); pts.push(`${gx(t).toFixed(1)},${gy(T).toFixed(1)}`); }
+    $('curve').setAttribute('points',pts.join(' '));
+    say(`<b>Recorded melting point:</b> ${r.mp} °C.`+(r.condL?` <b>Conducts as liquid:</b> ${r.condL}.`:(s.decomp?'':' Now test the liquid’s conductivity.')));
+  } else say(cool?'<span class="hint">This sample is already a liquid. Cool it until it freezes to find its melting point. You can test the liquid’s conductivity any time.</span>':'<span class="hint">Heat the sample and watch the temperature probe and heating curve.</span>');
+}
+function tempAt(t,mp,rate,dec){ return t<4 ? 22+rate*t : (dec? mp : (t<5.6? mp : mp + rate*(t-5.6)*.75)); }
+function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(x))); const m=x/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+
+/* ---- solubility ---- */
+function beakerSVG(cx,label,liq){
+  return `<g>
+    <rect x="${cx-60}" y="170" width="120" height="110" fill="${liq}"/>
+    <path d="M${cx-62} 120 V282 H${cx+62} V120" fill="url(#gGlass)" stroke="#C9D8E2" stroke-width="2.5"/>
+    <path d="M${cx-66} 120 h8 M${cx+58} 120 h8" stroke="#C9D8E2" stroke-width="2.5"/>
+    <line x1="${cx-60}" x2="${cx+60}" y1="170" y2="170" stroke="rgba(255,255,255,.5)"/>
+    <text x="${cx}" y="304" text-anchor="middle" font-size="12" fill="#A9B8C4" font-family="sans-serif">${label}</text>
+  </g>`;
+}
+function bitsSVG(s,cx,where){
+  if(s.liquid) return '';
+  let h='';
+  const xs=[-30,-18,-6,6,18,30,-24,24];
+  xs.forEach((dx,i)=>{
+    const y = where==='float' ? 172+(i%2)*2 : 274-(i%3)*4;
+    h+=bit(s,cx+dx,y,i);
+  });
+  return h;
+}
+function bit(s,x,y,i){
+  const f = s.look==='metal'?'url(#gMetal)':s.look==='copper'?'url(#gCopper)':s.look==='quartz'?'rgba(225,238,248,.8)':s.sw;
+  if(s.look==='copper') return `<line x1="${x-6}" y1="${y}" x2="${x+6}" y2="${y-2}" stroke="url(#gCopper)" stroke-width="4" stroke-linecap="round"/>`;
+  return `<rect x="${x-4}" y="${y-4}" width="8" height="7" rx="${s.look==='metal'||s.look==='waxy'?3:1}" transform="rotate(${i*27} ${x} ${y})" fill="${f}" stroke="#7E8B95" stroke-width=".7"/>`;
+}
+function stSol(s,r,stage,ctl){
+  const W=170,Hx=440;
+  const wState = r.solW===undefined?'':(s.solW==='Y'?'gone':(s.float?'float':'sink'));
+  const hState = r.solH===undefined?'':(s.solH==='Y'?'gone':(s.float?'sink':'sink'));
+  stage.innerHTML = `<svg viewBox="0 0 600 320">${DEFS}${benchBG()}
+    ${beakerSVG(W,'distilled water','rgba(120,180,225,.28)')}
+    ${beakerSVG(Hx,'hexane (nonpolar)','rgba(230,225,170,.18)')}
+    <g id="bw">${wState&&wState!=='gone'?bitsSVG(s,W,wState):''}</g>
+    <g id="bh">${hState&&hState!=='gone'?bitsSVG(s,Hx,'sink'):''}</g>
+    <g id="dropW"></g><g id="dropH"></g>
+    ${testerSVG({tx:250,ty:40,p1:W-14,p2:W+14,py0:52,dy:96,len:90})}
+  </svg>`;
+  setWires(0);
+  ctl.innerHTML = `<button class="btn" id="aw">Add to water</button><button class="btn" id="ah">Add to hexane</button><button class="btn ghost" id="cw">Test water beaker’s conductivity</button><button class="btn ghost" id="ctrl">Test plain distilled water (control)</button>`;
+  $('cw').disabled = r.solW===undefined;
+  const drop = (cx, gid, soluble, floats, done)=>{
+    busy=true; const g=$(gid);
+    if(s.liquid){
+      animate(1400, t=>{
+        const a = t<.4?t/.4:Math.max(0,1-(t-.4)/.6);
+        g.innerHTML = `<rect x="${cx-3}" y="80" width="6" height="${90*Math.min(1,t/.3)}" fill="rgba(200,225,240,.8)" opacity="${a}"/>`+
+          `<path d="M${cx-40} ${200+t*10} q20 -10 40 0 t40 0" stroke="rgba(255,255,255,.5)" fill="none" opacity="${t>.3?1-t:0}"/>`;
+      }, ()=>{ g.innerHTML=''; busy=false; done(); });
+      return;
+    }
+    const xs=[-30,-18,-6,6,18,30,-24,24];
+    animate(1900, t=>{
+      let h='';
+      xs.forEach((dx,i)=>{
+        const fall = Math.min(1, t*1.8 - i*.04);
+        const endY = floats?172+(i%2)*2:274-(i%3)*4;
+        const y = 70 + (endY-70)*Math.max(0,fall)*(2-Math.max(0,fall));
+        let op = 1;
+        if(soluble && t>.45) op = Math.max(0,1-(t-.45)/.45);
+        const sw = soluble && y>170 ? Math.sin(t*12+i)*4 : 0;
+        if(fall>0) h += `<g opacity="${op}">${bit(s,cx+dx+sw,y,i)}</g>`;
+      });
+      g.innerHTML = h;
+    }, ()=>{ busy=false; done(); });
+  };
+  $('aw').onclick=()=>{ if(busy) return; $('bw').innerHTML=''; drop(W,'dropW',s.solW==='Y',!!s.float,()=>{
+      setRec(current,'solW',s.solW==='Y'?'Yes':'No'); $('cw').disabled=false;
+      say(s.solW==='Y'?(s.liquid?'<b>Ethanol mixes completely with the water</b> (they are miscible). One clear layer forms.':'<b>The sample dissolves completely.</b> The water is clear again after stirring.'):`<b>The sample does not dissolve.</b> The pieces ${s.float?'float on top of':'sit on the bottom of'} the water.`);
+    }); };
+  $('ah').onclick=()=>{ if(busy) return; $('bh').innerHTML=''; drop(Hx,'dropH',s.solH==='Y',false,()=>{
+      setRec(current,'solH',s.solH==='Y'?'Yes':'No');
+      say(s.solH==='Y'?'<b>The sample dissolves in hexane.</b>':'<b>The sample does not dissolve in hexane.</b> The pieces stay on the bottom.');
+    }); };
+  $('cw').onclick=()=>{ if(busy) return; setWires(0); $('bulb').setAttribute('fill','#56636D'); $('halo').setAttribute('opacity','0');
+    runConductivity(s.condAq==='Y', ()=>{
+      const insol = s.solW!=='Y';
+      setRec(current,'condAq', s.condAq==='Y'?'Yes':(insol?'No (did not dissolve)':'No'));
+      say(s.condAq==='Y'?'<b>The bulb lights.</b> The aqueous solution conducts electricity.':(insol?'<b>The bulb stays dark.</b> Nothing dissolved, so the probes are only touching water.':'<b>The bulb stays dark.</b> Even though the sample dissolved, the solution does not conduct.'));
+    }); };
+  $('ctrl').onclick=()=>{ if(busy) return; setWires(0); $('bulb').setAttribute('fill','#56636D'); $('halo').setAttribute('opacity','0');
+    runConductivity(false, ()=>say('<b>Control:</b> pure distilled water does not light the bulb. Any current you see in a solution comes from what was dissolved in it.')); };
+  const bits=[];
+  if(r.solW) bits.push('water: '+r.solW); if(r.solH) bits.push('hexane: '+r.solH); if(r.condAq) bits.push('aqueous conductivity: '+r.condAq);
+  say(bits.length?'<b>Recorded</b> '+bits.join('; ')+'.':'<span class="hint">Add a small sample to each solvent. After it’s in the water, test the water’s conductivity.</span>');
+}
+
+/* ============ SUPER-ZOOM ============ */
+let Z = null;
+function stopZoom(){ if(Z&&Z.raf) cancelAnimationFrame(Z.raf); Z=null; }
+function stZoom(s,r,stage,ctl){
+  const locked = s.unknown && !unk[current].unlocked;
+  stage.innerHTML = `<div class="scope" id="scope"><canvas id="zc" width="800" height="500"></canvas><div class="mag" id="mag">×1</div>${locked?`<div class="lock">The super-zoom is locked for ${s.dname}.<br>Identify its bonding type correctly in the “Identify the unknowns” section to unlock it.</div>`:''}</div>`;
+  const canLiq = r.mp!==undefined && !s.decomp || s.liquid;
+  const canAq = r.solW!==undefined && s.solW==='Y';
+  const sLabel = s.liquid?'Solid (frozen)':'Solid';
+  ctl.innerHTML = `<button class="btn ghost" data-z="solid">${sLabel}</button><button class="btn ghost" data-z="liquid">${s.liquid?'Liquid':'Liquid (molten)'}</button><button class="btn ghost" data-z="aq">Aqueous (in water)</button>`;
+  const bs = ctl.querySelectorAll('button');
+  bs[0].disabled = s.liquid && r.mp===undefined;
+  bs[1].disabled = !canLiq; bs[2].disabled = !canAq;
+  if(locked){ bs.forEach(b=>b.disabled=true); say('<span class="hint">Locked until the unknown’s bonding type is identified.</span>'); return; }
+  bs.forEach(b=>b.onclick=()=>{ bs.forEach(x=>x.style.background=''); b.style.background='rgba(255,255,255,.18)'; startZoom(s,b.dataset.z); });
+  const notes=[];
+  if(s.liquid && r.mp===undefined) notes.push('freeze it at the melting point station to view the solid');
+  if(!canLiq && !s.liquid) notes.push(s.decomp?'sucrose decomposes, so there is no molten view':'melt it at the melting point station to unlock the liquid view');
+  if(!canAq) notes.push(r.solW===undefined?'dissolve it in water to unlock the aqueous view':'it didn’t dissolve in water, so there is no aqueous view');
+  say('<span class="hint">Choose a state to zoom in on.'+(notes.length?' Note: '+notes.join('; ')+'.':'')+'</span>');
+  drawIdle();
+}
+function drawIdle(){
+  const c=$('zc'); const x=c.getContext('2d'); x.fillStyle='#0E161C'; x.fillRect(0,0,800,500);
+  x.fillStyle='#A9B8C4'; x.font='20px "Atkinson Hyperlegible", sans-serif'; x.textAlign='center'; x.fillText('Select a state below to engage the super-zoom.',400,250); scopeOverlay(x);
+}
+function scopeOverlay(x){
+  const g=x.createRadialGradient(400,250,180,400,250,470); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.85)');
+  x.fillStyle=g; x.fillRect(0,0,800,500);
+  x.strokeStyle='rgba(255,226,138,.35)'; x.lineWidth=1.5; x.beginPath(); x.arc(400,250,232,0,7); x.stroke();
+  x.beginPath(); x.moveTo(400,8); x.lineTo(400,30); x.moveTo(400,470); x.lineTo(400,492); x.moveTo(150,250); x.lineTo(172,250); x.moveTo(628,250); x.lineTo(650,250); x.stroke();
+  x.fillStyle='rgba(255,226,138,.8)'; x.fillRect(40,462,100,4); x.font='13px sans-serif'; x.textAlign='left'; x.fillText('≈ 1 nm',40,456);
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function startZoom(s,state){
+  stopZoom();
+  const scope=$('scope'); scope.classList.remove('zooming'); void scope.offsetWidth; scope.classList.add('zooming');
+  const mag=$('mag'); const t0=performance.now();
+  (function m(now){ const t=Math.min(1,(now-t0)/1500); const v=Math.pow(10,7.3*ease(t)); mag.textContent='×'+Math.round(v).toLocaleString(); if(t<1) requestAnimationFrame(m); })(t0);
+  Z = buildScene(s,state); Z.s=s; Z.state=state;
+  const c=$('zc'), x=c.getContext('2d');
+  const sp = reduceMotion?.25:1;
+  (function loop(){ if(!Z) return; Z.t+=.016*sp; stepScene(Z,sp); drawScene(x,Z); Z.raf=requestAnimationFrame(loop); })();
+  say(caption(s,state));
+}
+function buildScene(s,state){
+  const S={t:0,type:s.type,parts:[],els:[],mols:[],waters:[],bonds:[]};
+  const z=s.zoom;
+  if(s.type==='ionic'){
+    S.ionic=z;
+    if(state==='aq'){
+      const nC=10, nA=10*z.ratio;
+      for(let i=0;i<nC+nA;i++){ const cat=i<nC; S.parts.push({x:rnd(80,720),y:rnd(60,440),vx:rnd(-.5,.5),vy:rnd(-.5,.5),cat,r:cat?13:19,shell:rnd(0,6)}); }
+      for(let i=0;i<55;i++) S.waters.push({x:rnd(40,760),y:rnd(30,470),vx:rnd(-.8,.8),vy:rnd(-.8,.8),a:rnd(0,6),va:rnd(-.05,.05)});
+    } else {
+      const sp=50, cols=16, rows=10;
+      for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+        const cat = z.ratio===1 ? (i+j)%2===0 : (i+2*j)%3===0;
+        const x0=25+i*sp, y0=25+j*sp;
+        S.parts.push({x0,y0,x:x0,y:y0,cat,r:cat?13:19,ph:rnd(0,6),vx:rnd(-1,1),vy:rnd(-1,1)});
+      }
+      if(state==='liquid') S.parts.forEach(p=>{p.x=p.x0+rnd(-14,14);p.y=p.y0+rnd(-14,14);});
+    }
+  } else if(s.type==='metallic'){
+    S.metal=z; const sp=56;
+    for(let j=0;j<9;j++) for(let i=0;i<15;i++){ const x0=24+i*sp+(j%2?sp/2:0), y0=28+j*sp*.9; S.parts.push({x0,y0,x:x0+(state==='liquid'?rnd(-12,12):0),y:y0+(state==='liquid'?rnd(-12,12):0),ph:rnd(0,6),vx:rnd(-.7,.7),vy:rnd(-.7,.7)}); }
+    for(let i=0;i<200;i++) S.els.push({x:rnd(0,800),y:rnd(0,500),vx:rnd(-3,3),vy:rnd(-3,3)});
+  } else if(s.type==='molecular'){
+    S.shape=z.shape;
+    const sizes={ethanol:[70,55],chain:[120,46],stearic:[120,46],naph:[80,70],sucrose:[100,72]};
+    const [dx,dy]=sizes[z.shape];
+    if(state==='solid'){
+      for(let y=40;y<480;y+=dy) for(let x=50;x<770;x+=dx) S.mols.push({x0:x,y0:y,x,y,a:0,ph:rnd(0,6)});
+    } else {
+      const n = state==='aq'?14:Math.round(800*500/(dx*dy)*.32);
+      for(let i=0;i<n;i++) S.mols.push({x:rnd(60,740),y:rnd(50,450),a:rnd(0,6.3),va:rnd(-.02,.02),vx:rnd(-.6,.6),vy:rnd(-.6,.6)});
+      if(state==='aq') for(let i=0;i<60;i++) S.waters.push({x:rnd(40,760),y:rnd(30,470),vx:rnd(-.8,.8),vy:rnd(-.8,.8),a:rnd(0,6),va:rnd(-.05,.05)});
+    }
+  } else if(s.type==='network'){
+    const sp=64; S.grid={};
+    for(let j=0;j<9;j++) for(let i=0;i<14;i++){ const x0=-10+i*sp+(j%2?sp/2:0), y0=10+j*sp*.86; S.parts.push({x0,y0,x:x0,y:y0,ph:rnd(0,6),i,j}); }
+    const idx=(i,j)=>(i>=0&&i<14&&j>=0&&j<9)?j*14+i:-1;
+    S.parts.forEach((p,k)=>{
+      const nb=[idx(p.i+1,p.j), p.j%2? idx(p.i+1,p.j+1):idx(p.i,p.j+1), p.j%2? idx(p.i,p.j+1):idx(p.i-1,p.j+1)];
+      nb.forEach(n=>{ if(n>=0) S.bonds.push({a:k,b:n,broken: state==='liquid' && Math.random()<.18}); });
+    });
+    S.amp = state==='liquid'?9:1.6;
+  }
+  return S;
+}
+function stepScene(S,sp){
+  const wrap=(p)=>{ if(p.x<20||p.x>780) p.vx*=-1; if(p.y<20||p.y>480) p.vy*=-1; };
+  if(S.type==='ionic'){
+    const liquidish = Z.state!=='solid';
+    S.parts.forEach(p=>{
+      if(!liquidish){ p.x=p.x0+Math.sin(S.t*6+p.ph)*1.6; p.y=p.y0+Math.cos(S.t*5+p.ph)*1.6; }
+      else { p.vx+=rnd(-.08,.08); p.vy+=rnd(-.08,.08); p.vx*=.98; p.vy*=.98; p.x+=p.vx*sp; p.y+=p.vy*sp; wrap(p); }
+    });
+  } else if(S.type==='metallic'){
+    const liq = Z.state==='liquid';
+    S.parts.forEach(p=>{ if(!liq){p.x=p.x0+Math.sin(S.t*6+p.ph)*1.5;p.y=p.y0+Math.cos(S.t*5+p.ph)*1.5;} else {p.vx+=rnd(-.06,.06);p.vy+=rnd(-.06,.06);p.vx*=.98;p.vy*=.98;p.x+=p.vx*sp;p.y+=p.vy*sp;wrap(p);} });
+    S.els.forEach(e=>{ e.vx+=rnd(-.4,.4); e.vy+=rnd(-.4,.4); const v=Math.hypot(e.vx,e.vy); if(v>3.2){e.vx*=3.2/v;e.vy*=3.2/v;} e.x=(e.x+e.vx*sp+800)%800; e.y=(e.y+e.vy*sp+500)%500; });
+  } else if(S.type==='molecular'){
+    S.mols.forEach(m=>{
+      if(Z.state==='solid'){ m.x=m.x0+Math.sin(S.t*5+m.ph)*1.5; m.y=m.y0+Math.cos(S.t*4+m.ph)*1.5; m.a=Math.sin(S.t*3+m.ph)*.04; }
+      else { m.x+=m.vx*sp; m.y+=m.vy*sp; m.a+=m.va*sp; wrap(m); }
+    });
+  } else if(S.type==='network'){
+    S.parts.forEach(p=>{ p.x=p.x0+Math.sin(S.t*6+p.ph)*S.amp; p.y=p.y0+Math.cos(S.t*5+p.ph*1.3)*S.amp; });
+  }
+  S.waters.forEach(w=>{ w.x+=w.vx*sp; w.y+=w.vy*sp; w.a+=w.va*sp; if(w.x<10||w.x>790) w.vx*=-1; if(w.y<10||w.y>490) w.vy*=-1; });
+}
+function ball(x,X,Y,r,c,label){
+  const g=x.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r); g.addColorStop(0,'#fff'); g.addColorStop(.25,c); g.addColorStop(1,shade(c,-.45));
+  x.fillStyle=g; x.beginPath(); x.arc(X,Y,r,0,7); x.fill();
+  if(label){ x.fillStyle='#fff'; x.font=`700 ${Math.max(10,r*.9)}px sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(label,X,Y+1); }
+}
+function shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(v+(k<0?v*k:(255-v)*k)))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function water(x,X,Y,a,s=1){
+  x.save(); x.translate(X,Y); x.rotate(a); x.scale(s,s);
+  x.strokeStyle='rgba(255,255,255,.5)'; x.lineWidth=1.5; x.beginPath(); x.moveTo(-7,6); x.lineTo(0,0); x.lineTo(7,6); x.stroke();
+  ball(x,0,0,6,'#D9534F'); ball(x,-7,6,3.6,'#E9EEF2'); ball(x,7,6,3.6,'#E9EEF2'); x.restore();
+}
+const SHAPES = {
+  ethanol:{atoms:[[-16,4,7,'#4A4F55'],[0,-5,7,'#4A4F55'],[16,4,6.5,'#D9534F'],[-26,-2,3.5,'#E9EEF2'],[-18,15,3.5,'#E9EEF2'],[0,-17,3.5,'#E9EEF2'],[24,-3,3.5,'#E9EEF2']],bonds:[[0,1],[1,2],[0,3],[0,4],[1,5],[2,6]]},
+  chain:(()=>{const a=[],b=[];for(let i=0;i<9;i++){a.push([-48+i*12,(i%2?-5:5),5.5,'#4A4F55']);if(i)b.push([i-1,i]);}return{atoms:a,bonds:b};})(),
+  stearic:(()=>{const a=[],b=[];for(let i=0;i<8;i++){a.push([-48+i*12,(i%2?-5:5),5.5,'#4A4F55']);if(i)b.push([i-1,i]);}a.push([48,-8,5.5,'#D9534F']);a.push([50,9,5.5,'#D9534F']);b.push([7,8]);b.push([7,9]);return{atoms:a,bonds:b};})(),
+  naph:(()=>{const a=[],b=[];const hex=(cx)=>{const v=[];for(let k=0;k<6;k++){const t=Math.PI/6+k*Math.PI/3;v.push([cx+13*Math.cos(t),13*Math.sin(t)]);}return v;};
+    const L=hex(-11.3),R=hex(11.3); L.forEach(p=>a.push([p[0],p[1],5,'#4A4F55'])); [1,0,5,4].forEach(k=>a.push([R[k][0],R[k][1],5,'#4A4F55']));
+    for(let k=0;k<6;k++) b.push([k,(k+1)%6]); b.push([0,6]);b.push([6,7]);b.push([7,8]);b.push([8,9]);b.push([9,5]); return{atoms:a,bonds:b};})(),
+  sucrose:(()=>{const a=[],b=[];const ring=(cx,cy,n,r,start)=>{const base=a.length;for(let k=0;k<n;k++){const t=start+k*2*Math.PI/n;a.push([cx+r*Math.cos(t),cy+r*Math.sin(t),k===1?5.5:5,k===1?'#D9534F':'#4A4F55']);b.push([base+k,base+(k+1)%n]);}return base;};
+    const A=ring(-27,0,6,13,0), B=ring(27,2,5,12,Math.PI); a.push([0,-4,5,'#D9534F']); const o=a.length-1; b.push([A,o]); b.push([o,B]);
+    [[-44,-14],[-36,17],[42,-14],[44,17]].forEach(p=>{a.push([p[0],p[1],4.2,'#D9534F']);}); return{atoms:a,bonds:b};})()
+};
+function drawMol(x,m,shape){
+  const S=SHAPES[shape]; x.save(); x.translate(m.x,m.y); x.rotate(m.a);
+  x.strokeStyle='rgba(235,240,245,.85)'; x.lineWidth=2.5;
+  S.bonds.forEach(([i,j])=>{ x.beginPath(); x.moveTo(S.atoms[i][0],S.atoms[i][1]); x.lineTo(S.atoms[j][0],S.atoms[j][1]); x.stroke(); });
+  S.atoms.forEach(a=>ball(x,a[0],a[1],a[2],a[3]==='#4A4F55'?'#5E666E':a[3]));
+  x.restore();
+}
+let LEG=null;
+function legend(x,items){ LEG=items; }
+function drawLegend(x,items){
+  x.save(); x.fillStyle='rgba(14,22,28,.82)';
+  x.font='14px "Atkinson Hyperlegible", sans-serif'; let width=20; items.forEach(i=>width+=x.measureText(i[1]).width+44);
+  x.beginPath(); x.roundRect? x.roundRect(14,12,width,32,8): x.rect(14,12,width,32); x.fill();
+  let cx=30; items.forEach(([draw,label])=>{ draw(cx,28); x.fillStyle='#E6EDF2'; x.textAlign='left'; x.textBaseline='middle'; x.fillText(label,cx+16,29); cx+=x.measureText(label).width+44; });
+  x.restore();
+}
+function drawScene(x,S){
+  x.fillStyle='#0E161C'; x.fillRect(0,0,800,500);
+  if(S.type==='ionic'){
+    const z=S.ionic;
+    if(Z.state==='aq'){
+      S.waters.forEach(w=>water(x,w.x,w.y,w.a));
+      S.parts.forEach(p=>{
+        for(let k=0;k<4;k++){ const ang=p.shell+S.t*.6+k*Math.PI/2, R=p.r+11; const wx=p.x+R*Math.cos(ang), wy=p.y+R*Math.sin(ang);
+          water(x,wx,wy, p.cat? ang+Math.PI/2 : ang-Math.PI/2, .9); }
+        ball(x,p.x,p.y,p.r,p.cat?z.catC:z.anC,p.cat?'+':'−');
+      });
+    } else S.parts.forEach(p=>ball(x,p.x,p.y,p.r,p.cat?z.catC:z.anC,p.cat?'+':'−'));
+    const items=[[ (X,Y)=>ball(x,X,Y,7,z.catC),z.cat+' ion'],[(X,Y)=>ball(x,X,Y,9,z.anC),z.an+' ion']];
+    if(Z.state==='aq') items.push([(X,Y)=>water(x,X,Y,0,.8),'H₂O']);
+    legend(x,items);
+  } else if(S.type==='metallic'){
+    S.parts.forEach(p=>ball(x,p.x,p.y,17,S.metal.c,'+'));
+    x.fillStyle='#FFE27A'; S.els.forEach(e=>{ x.beginPath(); x.arc(e.x,e.y,3,0,7); x.fill(); });
+    legend(x,[[(X,Y)=>ball(x,X,Y,8,S.metal.c),S.metal.ion+' ion'],[(X,Y)=>{x.fillStyle='#FFE27A';x.beginPath();x.arc(X,Y,3.5,0,7);x.fill();},'delocalized electron']]);
+  } else if(S.type==='molecular'){
+    if(S.waters.length) S.waters.forEach(w=>water(x,w.x,w.y,w.a));
+    // intermolecular attractions
+    x.save(); x.setLineDash([4,6]); x.strokeStyle='rgba(255,226,138,.4)'; x.lineWidth=1.5;
+    const lim = Z.state==='solid'?130:95;
+    for(let i=0;i<S.mols.length;i++) for(let j=i+1;j<S.mols.length;j++){ const a=S.mols[i],b=S.mols[j]; const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<lim && (Z.state!=='aq')){ x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); } }
+    x.restore();
+    S.mols.forEach(m=>drawMol(x,m,S.shape));
+    const items=[[(X,Y)=>{x.strokeStyle='#E6EDF2';x.lineWidth=2.5;x.beginPath();x.moveTo(X-8,Y);x.lineTo(X+8,Y);x.stroke();},'covalent bond'],[(X,Y)=>{x.save();x.setLineDash([3,4]);x.strokeStyle='#FFE27A';x.lineWidth=2;x.beginPath();x.moveTo(X-8,Y);x.lineTo(X+8,Y);x.stroke();x.restore();},'intermolecular attraction']];
+    if(Z.state==='aq') items.push([(X,Y)=>water(x,X,Y,0,.8),'H₂O']);
+    legend(x,items);
+  } else if(S.type==='network'){
+    x.strokeStyle='rgba(235,240,245,.75)'; x.lineWidth=2.5;
+    S.bonds.forEach(bd=>{ if(bd.broken) return; const a=S.parts[bd.a],b=S.parts[bd.b];
+      x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); ball(x,(a.x+b.x)/2,(a.y+b.y)/2,7,'#D9534F'); });
+    S.parts.forEach(p=>ball(x,p.x,p.y,11,'#7FA7CF','Si'));
+    legend(x,[[(X,Y)=>ball(x,X,Y,8,'#7FA7CF'),'Si atom'],[(X,Y)=>ball(x,X,Y,6,'#D9534F'),'O atom'],[(X,Y)=>{x.strokeStyle='#E6EDF2';x.lineWidth=2.5;x.beginPath();x.moveTo(X-8,Y);x.lineTo(X+8,Y);x.stroke();},'covalent bond']]);
+  }
+  scopeOverlay(x);
+  if(LEG) drawLegend(x,LEG);
+}
+function caption(s,st){
+  const T=s.type;
+  const C={
+    ionic:{
+      solid:'<b>Ionic solid:</b> positive and negative ions are locked in place in a repeating 3-D lattice by strong electrostatic attraction. Charged particles are present, but they can’t move, so the solid can’t carry a current.',
+      liquid:'<b>Molten ionic compound:</b> heating to the melting point broke the lattice apart. The ions are now free to move past each other, so the liquid conducts. Breaking all those strong ionic attractions is why the melting point is so high.',
+      aq:'<b>Aqueous ionic compound:</b> water molecules pull the ions out of the lattice and surround them (the oxygen end faces positive ions, the hydrogen end faces negative ions). The ions are free to move, so the solution conducts.'
+    },
+    metallic:{
+      solid:'<b>Metallic solid:</b> positive metal ions sit in a sea of delocalized electrons. Those electrons are free to flow, so the metal conducts even as a solid. Layers of ions can slide past each other without breaking the bond, which is why the metal flattens instead of shattering.',
+      liquid:'<b>Molten metal:</b> the ions are no longer in fixed positions, but the electron sea is still there, so the liquid metal still conducts.'
+    },
+    molecular:{
+      solid:'<b>Molecular solid:</b> separate, neutral molecules held near each other only by weak intermolecular attractions (dashed lines). The strong covalent bonds are inside each molecule. No ions and no free electrons means no conductivity, and weak attractions mean a low melting point and a soft solid.',
+      liquid:'<b>Molecular liquid:</b> melting only overcame the weak attractions between molecules. Every molecule is still intact: no covalent bonds broke and no ions formed, so the liquid does not conduct.',
+      aq:'<b>Molecules dissolved in water:</b> the molecules spread out among the water molecules, but each one stays whole and neutral. There are no ions in the solution, so it does not conduct.'
+    },
+    network:{
+      solid:'<b>Network covalent solid:</b> every atom is covalently bonded to its neighbors in one continuous network that extends through the whole crystal. There are no separate molecules, no ions, and no free electrons.',
+      liquid:'<b>Molten network solid:</b> to melt it, actual covalent bonds had to break (shown as gaps), which is why the melting point is so extreme. Still no ions or free electrons, so it does not conduct.'
+    }
+  };
+  return C[T][st] || '';
+}
+
+/* ============ INIT ============ */
+function applySet(v){
+  SET=v; $('setSel').value=v;
+  rec.unkX={}; rec.unkY={}; unk={unkX:{tries:0,unlocked:false},unkY:{tries:0,unlocked:false}};
+  renderShelf(); renderTable(); renderUnkCards(); renderStation();
+}
+$('setSel').onchange=e=>{
+  if(Object.keys(rec.unkX).length+Object.keys(rec.unkY).length && !confirm('Changing the unknown set erases your unknown data. Continue?')){ e.target.value=SET; return; }
+  applySet(e.target.value);
+};
+renderTabs(); renderRef(); applySet(SET);
+</script>
+</body>
+</html>
