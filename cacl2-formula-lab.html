@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formula of Calcium Chloride: Virtual Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6edf1; --panel:#ffffff; --ink:#12222b; --muted:#566872; --line:#c9d6dd;
+  --teal:#0e6b78; --teal-soft:#d6eaee; --warn:#8f5200; --warn-bg:#fff1d6; --focus:#1d63d1;
+  --bench:#d3dee4;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d171c; --panel:#16232a; --ink:#e3edf1; --muted:#9db0b9; --line:#2b3d46;
+    --teal:#56b9c6; --teal-soft:#1c3a42; --warn:#ffcf7a; --warn-bg:#3a2d12; --focus:#7fb0ff;
+    --bench:#22343e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d171c; --panel:#16232a; --ink:#e3edf1; --muted:#9db0b9; --line:#2b3d46;
+  --teal:#56b9c6; --teal-soft:#1c3a42; --warn:#ffcf7a; --warn-bg:#3a2d12; --focus:#7fb0ff;
+  --bench:#22343e; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+h1{margin:0 0 4px;font-size:1.7rem;line-height:1.2;letter-spacing:-.01em}
+h2{margin:0 0 8px;font-size:1.15rem}
+h3{margin:12px 0 4px;font-size:.95rem;color:var(--muted)}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:.9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;margin-top:16px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){border-color:var(--teal)}
+button[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+canvas{width:100%;display:block;aspect-ratio:800/460;border-radius:8px;background:var(--bench);touch-action:manipulation}
+ol.steps{margin:6px 0 0;padding-left:1.3rem}ol.steps li{margin:4px 0}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;min-height:44px}
+.chip .sw{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
+.go{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+:root[data-theme="dark"] .go{color:#04181c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .go{color:#04181c}}
+.coach{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--teal-soft);min-height:2.7em;font-size:.95rem}
+.coach.warn{background:var(--warn-bg);color:var(--warn)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Determine the formula of calcium chloride</h1>
+  <p class="muted" style="max-width:72ch">React calcium with water and hydrochloric acid, evaporate the solution to a white powder, and use the masses to find how much calcium and chlorine are in the compound. Record your measurements on your lab report.</p>
+</header>
+
+<section class="card" aria-labelledby="h-steps">
+  <h2 id="h-steps">Procedure</h2>
+  <ol class="steps">
+    <li>Mass your flask. Record it.</li>
+    <li>Put 1.00 g (or really close) of calcium in the flask. Record the mass of the calcium.</li>
+    <li>Add about 25 mL of water. Swirl.</li>
+    <li>Add 5 dropperfuls of 6 M HCl. Swirl.</li>
+    <li>Keep adding HCl by the dropperful, swirling, until all the white solid dissolves.</li>
+    <li>Heat the mixture over the burner. When the solution is nearly gone and you see white solid forming, push the burner toward the pole to heat more gently.</li>
+    <li>Stop heating when the water is gone, no more steam is coming out of the top, and no drops of water are visible.</li>
+    <li>Use the tongs to move the flask to the cooling pad. Let it cool for 2 minutes, then mass the flask with the white powder. Record it.</li>
+  </ol>
+</section>
+
+<section class="card" aria-labelledby="h-bench">
+  <h2 id="h-bench">Lab bench</h2>
+  <div class="grp">
+    <button type="button" id="gog" aria-pressed="false">🥽 Put on goggles</button>
+    <span class="small muted" id="sel">Nothing selected.</span>
+  </div>
+  <h3>Reagents</h3>
+  <div class="grp" id="chips" role="group" aria-label="Choose a reagent"></div>
+  <canvas id="scene" role="img" aria-label="Lab bench with a balance, a flask, reagent bottles, a Bunsen burner, and a cooling pad" style="margin-top:10px"></canvas>
+  <div class="grp">
+    <button type="button" class="go" id="bAdd">Add selected to flask (hold)</button>
+    <button type="button" id="bSwirl">Swirl</button>
+    <button type="button" id="bTare">Tare balance</button>
+    <button type="button" id="bClr">Clear tare</button>
+  </div>
+  <h3>Move the flask</h3>
+  <div class="grp" role="group" aria-label="Flask location">
+    <button type="button" id="mBal">On balance</button>
+    <button type="button" id="mStand">Over burner</button>
+    <button type="button" id="mPad">On cooling pad (tongs)</button>
+  </div>
+  <h3>Burner</h3>
+  <div class="grp">
+    <button type="button" id="bLight" aria-pressed="false">Light burner</button>
+    <button type="button" id="bGentle" aria-pressed="false">Push burner toward the pole</button>
+  </div>
+  <div class="coach" id="coach" role="status" aria-live="polite">Put on your goggles, then mass your empty flask on the balance.</div>
+  <div class="grp" style="margin-top:12px"><button type="button" id="bReset">Start over with a new flask</button></div>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var FONT='"Atkinson Hyperlegible",system-ui,sans-serif';
+var LW=800,LH=460,FLOOR=400;
+var cv=$("#scene");
+
+/* ---------- state ---------- */
+var S,goggles=false,sel=null,lastCoachKey="",pieces=[],bubbles=[],steam=[],specks=[],stream=null,fall=[],ripples=[];
+var POS={balance:{x:150,y:368},stand:{x:505,y:316},pad:{x:705,y:392}};
+var M_CA=40.078,M_CACL2=110.98,M_CAOH2=74.093;
+function newState(){
+  S={Mf:Math.round((70+Math.random()*12)*100)/100,
+     loc:"balance",x:POS.balance.x,y:POS.balance.y,tw:null,
+     ca:0,W:0,Vh:0,drops:0,rw:0,turb:0,evap:0,b:null,temp:22,
+     burnerOn:false,gentle:false,burnerX:505,spatter:0,moisture:0,swirl:0,tare:null,pr:null,
+     coolT:0,wasWeighedEmpty:false,hint:{},clearSaid:false,disp:0,dispT:0,dispText:"0.00",dryAt:null,fizz:0};
+  pieces=[];bubbles=[];steam=[];specks=[];stream=null;fall=[];ripples=[];
+  S.speck=[];for(var i=0;i<40;i++)S.speck.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2,s:.01+Math.random()*.02});
+}
+function coach(m,w){var c=$("#coach");c.textContent=m;c.className="coach"+(w?" warn":"")}
+
+/* ---------- chemistry model ---------- */
+function nCa(){return S.ca/M_CA}
+function nHCl(){return S.Vh*6/1000}
+function fcl(){var n=nCa();return n>0?Math.min(1,nHCl()/(2*n)):0}
+function solidNoB(){var n=nCa(),f=fcl();return n*(f*M_CACL2+(1-f)*M_CAOH2)}
+function h2lost(){return nCa()*2.016*Math.max(S.rw,fcl())}
+function liquid(){return Math.max(0,S.W+S.Vh-S.evap)}
+function mass(){
+  var tot=S.W+S.Vh;
+  if(tot<.01)return S.Mf+S.ca;
+  var content=S.ca+S.W+1.1*S.Vh-h2lost(),mvol=content-solidNoB();
+  var ef=Math.min(1,S.evap/tot);
+  var m=S.Mf+content-ef*mvol;
+  if(ef>=.999)m+=(S.b||0);
+  return m-S.spatter+S.moisture;
+}
+function isDry(){return (S.W+S.Vh)>.01&&liquid()<.02}
+
+/* ---------- actions ---------- */
+function gate(){
+  if(!goggles){coach("Put on your safety goggles first.",true);return false}
+  return true;
+}
+function selectBottle(id){
+  sel=sel===id?null:id;
+  Array.prototype.forEach.call($("#chips").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.id===sel))});
+  var t={ca:"Calcium. Hold the Add button to add small pieces.",h2o:"Water. Hold the Add button to pour.",hcl:"6 M hydrochloric acid. Each press adds one dropperful."}[sel];
+  $("#sel").textContent=sel?("Holding: "+t):"Nothing selected.";
+}
+function pourReady(){
+  if(!S.pr||S.pr.type!==sel){S.pr={type:sel,p:0,idle:0,pose:null};coach("Keep holding the Add button. The "+(sel==="ca"?"vial":"beaker")+" moves over the flask, then pours.")}
+  S.pr.idle=0;
+  return S.pr.p>=.95;
+}
+function add(){
+  if(!gate())return false;
+  if(!sel){coach("Click a reagent first, then press Add.",true);return false}
+  if(S.tw||S.da)return false;
+  if(S.loc==="stand"){coach("Take the flask off the burner before you add anything.",true);return false}
+  if(S.temp>45){coach("The flask is still hot. Let it cool before you add anything.",true);return false}
+  if(sel==="ca"){
+    if(S.W>0.5){if(!S.hint.caLate){S.hint.caLate=true;coach("Calcium goes in first, before the water. It will still react, but your plan said to add it first.",true)}}
+    if(!pourReady())return true;
+    var g=.02+Math.random()*.04;S.ca+=g;var po=S.pr.pose;fall.push({kind:"ca",y:po.sy,x:po.sx,vy:0});
+    if(S.loc!=="balance"&&!S.hint.caBal){S.hint.caBal=true;coach("Add the calcium with the flask on the balance so you can read its mass.")}
+    return true;
+  }
+  if(liquid()+0.5>105){coach("The flask is full.",true);return false}
+  if(sel==="h2o"){if(!pourReady())return true;S.W+=.5;stream={t:.2,col:[170,210,235]};return true}
+  if(sel==="hcl"){
+    S.da={t:0,applied:false};
+    coach("Filling the dropper with 6 M HCl and moving it over the flask.");
+    return true;
+  }
+}
+function swirl(){
+  if(S.loc==="stand"&&S.burnerOn){coach("Turn the burner off before you swirl the flask.",true);return}
+  if(S.temp>45){coach("The flask is hot. Swirling now could spatter.",true);return}
+  S.swirl=1.4;
+}
+function moveFlask(to){
+  if(S.tw||S.da||(S.pr&&S.pr.p>.03)||S.loc===to)return;
+  if(S.loc==="stand"&&S.burnerOn){coach("Turn the burner off before you move the flask.",true);return}
+  var hot=S.temp>45;
+  var p=POS[to];
+  S.tw={fx:S.x,fy:S.y,tx:p.x,ty:p.y,t:0,d:hot?1.2:.7,to:to,hot:hot};
+}
+function light(){
+  if(!gate())return;
+  S.burnerOn=!S.burnerOn;
+  $("#bLight").setAttribute("aria-pressed",String(S.burnerOn));$("#bLight").textContent=S.burnerOn?"Turn burner off":"Light burner";
+  coach(S.burnerOn?(S.loc==="stand"?"The burner is lit. Watch the flask closely.":"The burner is lit. Move the flask over the burner to heat it."):"Burner off.");
+}
+function gentle(){
+  S.gentle=!S.gentle;$("#bGentle").setAttribute("aria-pressed",String(S.gentle));
+  $("#bGentle").textContent=S.gentle?"Move burner back under the flask":"Push burner toward the pole";
+  if(S.gentle)coach("The burner is pushed toward the pole. The flask heats more gently.");
+}
+function tare(){if(S.loc!=="balance"){coach("Put the flask on the balance first.",true);return}S.tare=mass();coach("Balance tared. It now reads zero with the flask on it.")}
+function clearTare(){S.tare=null;coach("Tare cleared. The balance reads the full mass again.")}
+
+/* ---------- update ---------- */
+function update(dt){
+  var T0=S.temp;
+  if(S.tw){
+    var w=S.tw;w.t+=dt;var r=Math.min(1,w.t/w.d),k=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;
+    S.x=w.fx+(w.tx-w.fx)*k;S.y=w.fy+(w.ty-w.fy)*k-(Math.sin(r*Math.PI)*40);
+    if(r>=1){S.loc=w.to;S.x=w.tx;S.y=w.ty;S.tw=null;
+      if(S.loc==="balance"&&S.W+S.Vh<.01&&S.ca<.001){S.wasWeighedEmpty=true}
+      if(S.loc==="pad")coach("Cooling. The timer runs while the flask sits on the pad.");
+    }
+  }
+  if(S.swirl>0)S.swirl=Math.max(0,S.swirl-dt);
+  if(S.da){
+    var da=S.da;da.t+=dt;
+    if(!da.applied&&da.t>=1.0){
+      da.applied=true;S.Vh+=1.0+(Math.random()-.5)*.14;S.drops++;S.pop={t:0,n:S.drops};
+      if(S.drops===5)coach("5 dropperfuls added. Swirl. Is all of the white solid gone? If not, keep adding HCl one dropperful at a time.");
+      else coach("Dropperful "+S.drops+" added.");
+    }
+    if(da.t>=.9&&da.t<1.3&&Math.random()<dt*30){var pz=dropPose(da.t);fall.push({kind:"hcl",x:pz.x,y:pz.y+4,vy:30})}
+    if(da.t>=2.5)S.da=null;
+  }
+  if(S.pop){S.pop.t+=dt;if(S.pop.t>1.7)S.pop=null}
+  if(S.pr){
+    var pr=S.pr;pr.idle+=dt;var up=pr.idle<.45;
+    pr.p=Math.max(0,Math.min(1,pr.p+(up?1:-1)*dt*2.3));
+    if(!up&&pr.p<=0)S.pr=null;else pr.pose=pourerPose(pr.type,pr.p);
+  }
+  var sw=S.swirl>0?1:0;
+  // calcium reacts with water
+  if(S.W>.5&&S.rw<1&&S.ca>0){S.rw=Math.min(1,S.rw+dt*(.14+sw*.3));S.fizz=1}else S.fizz=Math.max(0,S.fizz-dt*3);
+  if(S.W<.5&&S.Vh>0&&S.rw<1&&S.ca>0){S.rw=Math.min(1,S.rw+dt*(.1+sw*.3));S.fizz=1}
+  // turbidity
+  var V=liquid(),f=fcl();
+  var tt=V>0.02?Math.min(1,S.rw)*(1-f):0;
+  if(V>.02&&V<6&&f>=.999)tt=Math.max(tt,.78*(1-V/6));
+  if(V<=.02)tt=0;
+  var rate=tt>S.turb?1.5:(.25+sw*1.6);
+  S.turb+=(tt-S.turb)*Math.min(1,dt*rate);
+  if(!S.clearSaid&&S.W>0&&S.Vh>0&&f>=.999&&S.turb<.04&&S.rw>=1){S.clearSaid=true;coach("The solution is clear. All of the white solid has dissolved.")}
+  // heating
+  var P=(S.burnerOn&&S.loc==="stand"&&!S.tw)?(S.gentle?.35:1):0;
+  var tot=S.W+S.Vh;
+  if(tot>.01){
+    if(V>.02){
+      if(P>0)S.temp=Math.min(100,S.temp+9*P*dt);else S.temp+=(22-S.temp)*Math.min(1,dt/18);
+      if(P>0&&S.temp>=99.5){
+        S.evap+=(S.gentle?.33:.95)*dt;
+        if(V<3.5&&!S.gentle){S.spatter=Math.min(.45,S.spatter+.012*dt);if(Math.random()<dt*10)specks.push({x:S.x+(Math.random()-.5)*50,y:S.y-30,vx:(Math.random()-.5)*130,vy:-140-Math.random()*100})}
+        if(V<3.5&&!S.hint.gentle&&!S.gentle){S.hint.gentle=true;coach("The solution is nearly gone. Push the burner toward the pole to heat more gently.")}
+      }
+    }else{
+      if(S.b==null){var sc=nCa()*M_CACL2*Math.min(1,fcl()+0);S.b=Math.max(.02,.10*(sc+.01));S.dryAt=true;coach("The liquid is gone. Watch for steam and drops of water. Stop heating when there are none.")}
+      if(P>0){var Tm=S.gentle?190:300;S.temp+=(Tm-S.temp)*Math.min(1,dt/25);if(S.temp>110)S.b*=Math.exp(-.12*P*dt)}
+      else S.temp+=(22-S.temp)*Math.min(1,dt/3.5);
+    }
+  }else S.temp+=(22-S.temp)*Math.min(1,dt/6);
+  if(S.loc==="pad"||S.loc==="balance")if(!S.tw&&S.temp<=40&&S.b!=null&&isDry()){S.moisture=Math.min(.08,S.moisture+.004*dt)}
+  if(S.loc==="pad"&&!S.tw)S.coolT+=dt;
+  // balance display
+  S.dispT-=dt;
+  if(S.dispT<=0){
+    S.dispT=.15;
+    var m=mass();
+    if(S.loc!=="balance"||S.tw){S.dispText="---"}
+    else{
+      var hotOff=-.32*Math.max(0,S.temp-22)/280;
+      var noise=S.temp>45?(Math.random()-.5)*.1:(Math.random()-.5)*.012;
+      var v=m+hotOff+noise-(S.tare||0);
+      S.dispText=(Math.round(v*100)/100).toFixed(2);
+      if(S.temp>45&&!S.hint.hotw){S.hint.hotw=true;coach("The reading keeps drifting. A hot flask gives an unsteady, low reading. Let it cool for 2 minutes first.",true)}
+    }
+  }
+  // steam
+  var vis=false;
+  if(tot>.01){
+    var inten=V>.02?(S.temp>95?1:S.temp>60?.3:0):(S.b!=null&&S.temp>95?Math.min(1,S.b/.18):0);
+    if(inten>.04&&Math.random()<dt*28*inten)steam.push({x:S.x+(Math.random()-.5)*8,y:S.y-155,vx:(Math.random()-.5)*14,vy:-30-Math.random()*22,r:5+Math.random()*5,l:1.6});
+    S.steamI=inten;
+  }else S.steamI=0;
+  // particles
+  for(var i=steam.length-1;i>=0;i--){var s=steam[i];s.l-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=dt*7;if(s.l<=0)steam.splice(i,1)}
+  for(i=specks.length-1;i>=0;i--){var q=specks[i];q.vy+=500*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.y>FLOOR)specks.splice(i,1)}
+  for(i=fall.length-1;i>=0;i--){var d=fall[i];d.vy+=900*dt;d.y+=d.vy*dt;d.x+=(S.x-d.x)*Math.min(1,dt*6);var surf=Math.min(S.y-10,S.y-levelPx(V));if(d.y>=surf){fall.splice(i,1);ripples.push({x:d.x,y:surf,l:.6})}}
+  if(stream&&(stream.t-=dt)<=0)stream=null;
+  for(i=ripples.length-1;i>=0;i--){ripples[i].l-=dt;if(ripples[i].l<=0)ripples.splice(i,1)}
+  // fizz bubbles
+  if(S.fizz>0&&V>.02&&Math.random()<dt*30*S.fizz*(S.rw<1?1:0))bubbles.push({x:S.x+(Math.random()-.5)*70,y:S.y-6,vy:-40-Math.random()*40,r:1.5+Math.random()*3});
+  for(i=bubbles.length-1;i>=0;i--){var b=bubbles[i];b.y+=b.vy*dt;b.x+=Math.sin(b.y*.2)*dt*10;var top=S.y-Math.min(140,28+Math.sqrt(Math.max(0,V)/125)*120);if(b.y<top)bubbles.splice(i,1)}
+  // lit-burner reminder
+  var ck=(S.loc==="stand"&&S.burnerOn?"h":"")+(S.steamI>.2?"s":"");
+}
+
+/* ---------- pouring beaker and calcium vial ---------- */
+function pourerPose(type,p){
+  var w=type==="h2o",hx=w?340:250,hy=84,tx=w?S.x+35:S.x+25,ty=w?S.y-162:S.y-159,ta=w?-.65:-1.0,u=eas(p);
+  var x=lp(hx,tx,u),y=lp(hy,ty,u)-Math.sin(u*Math.PI)*30,tl=eas((u-.5)/.5),ang=ta*tl;
+  var lx=w?-23:0,ly=w?-28:-30,cs=Math.cos(ang),sn=Math.sin(ang);
+  return {x:x,y:y,ang:ang,sx:x+lx*cs-ly*sn,sy:y+lx*sn+ly*cs};
+}
+function drawPourer(c,type,po){
+  c.save();c.translate(po.x,po.y);c.rotate(po.ang);
+  if(type==="h2o"){
+    c.beginPath();c.moveTo(-23,-28);c.lineTo(23,-28);c.lineTo(20,28);c.lineTo(-20,28);c.closePath();
+    c.fillStyle="rgba(215,235,248,.55)";c.fill();
+    c.save();c.clip();c.rotate(-po.ang);c.fillStyle="rgba(120,185,230,.8)";c.fillRect(-40,-6,80,60);c.restore();
+    c.strokeStyle="#6f8795";c.lineWidth=2;c.beginPath();c.moveTo(-27,-31);c.lineTo(-23,-28);c.lineTo(-20,28);c.lineTo(20,28);c.lineTo(23,-28);c.stroke();
+    c.fillStyle="#fff";c.fillRect(-14,6,28,16);c.fillStyle="#12222b";c.font="bold 11px "+FONT;c.textAlign="center";c.fillText("H₂O",0,18);
+  }else{
+    c.beginPath();c.moveTo(-12,-30);c.lineTo(12,-30);c.lineTo(12,26);c.quadraticCurveTo(12,32,6,32);c.lineTo(-6,32);c.quadraticCurveTo(-12,32,-12,26);c.closePath();
+    c.fillStyle="rgba(220,235,245,.6)";c.fill();c.strokeStyle="#6f8795";c.lineWidth=2;c.stroke();
+    var rr=rngSeed(5);
+    for(var i=0;i<7;i++){c.fillStyle="#9aa3ab";c.strokeStyle="#5d666d";c.lineWidth=1;c.beginPath();c.ellipse(-7+rr()*14,12+rr()*16,2.6+rr()*2,2+rr()*1.6,rr()*3,0,6.3);c.fill();c.stroke()}
+    c.fillStyle="#fff";c.fillRect(-9,-12,18,13);c.fillStyle="#12222b";c.font="bold 10px "+FONT;c.textAlign="center";c.fillText("Ca",0,-2);
+  }
+  c.restore();
+}
+
+/* ---------- dropper ---------- */
+function eas(t){t=Math.max(0,Math.min(1,t));return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function lp(a,b,u){return a+(b-a)*u}
+function dropPose(t){
+  var Ax=430,Ay=104,Bx=S.x,By=S.y-185,Cy=S.y-125,x,y,ang=0,u;
+  if(t<.55){u=eas(t/.55);x=lp(Ax,Bx,u);y=lp(Ay,By,u)-Math.sin(u*Math.PI)*45;ang=lp(-.35,0,u)}
+  else if(t<.9){x=Bx;y=lp(By,Cy,eas((t-.55)/.35))}
+  else if(t<1.55){x=Bx;y=Cy}
+  else if(t<1.95){x=Bx;y=lp(Cy,By,eas((t-1.55)/.4))}
+  else{u=eas((t-1.95)/.55);x=lp(Bx,Ax,u);y=lp(By,Ay,u)-Math.sin(u*Math.PI)*45;ang=lp(0,-.35,u)}
+  var fill=t<.85?1:Math.max(0,1-(t-.85)/.45);
+  var sq=t<.9?0:t<1.1?(t-.9)/.2:t<1.3?1:t<1.55?1-(t-1.3)/.25:0;
+  return {x:x,y:y,ang:ang,fill:fill,sq:sq};
+}
+function drawDropper(c,p){
+  c.save();c.translate(p.x,p.y);c.rotate(p.ang);
+  // glass tube
+  c.beginPath();c.moveTo(-2,0);c.lineTo(2,0);c.lineTo(7,-60);c.lineTo(7,-102);c.lineTo(-7,-102);c.lineTo(-7,-60);c.closePath();
+  c.fillStyle="rgba(225,240,250,.7)";c.fill();
+  // liquid inside
+  if(p.fill>0){var h=102*p.fill;c.save();c.beginPath();c.moveTo(-2,0);c.lineTo(2,0);c.lineTo(7,-60);c.lineTo(7,-102);c.lineTo(-7,-102);c.lineTo(-7,-60);c.closePath();c.clip();
+    c.fillStyle="rgba(200,230,170,.95)";c.fillRect(-9,-h,18,h+2);c.restore()}
+  c.strokeStyle="#6f8795";c.lineWidth=1.6;c.beginPath();c.moveTo(-2,0);c.lineTo(-7,-60);c.lineTo(-7,-102);c.moveTo(2,0);c.lineTo(7,-60);c.lineTo(7,-102);c.stroke();
+  // collar and rubber bulb
+  c.fillStyle="#2f3a43";c.fillRect(-9,-108,18,8);
+  var bw=11-3.5*p.sq,bh=21-7*p.sq;
+  c.fillStyle="#8a1c1c";c.beginPath();c.ellipse(0,-108-bh,bw,bh,0,0,6.3);c.fill();
+  c.fillStyle="rgba(255,255,255,.28)";c.beginPath();c.ellipse(-3,-108-bh-4,2.6,bh*.55,0,0,6.3);c.fill();
+  c.restore();
+}
+
+/* ---------- drawing ---------- */
+function setup(){
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth||LW,key=w+"x"+dpr;
+  if(cv._key!==key){cv.width=Math.round(w*dpr);cv.height=Math.round(w*LH/LW*dpr);cv._key=key}
+  var c=cv.getContext("2d"),s=w/LW;c.setTransform(s*dpr,0,0,s*dpr,0,0);return c;
+}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
+
+function drawBottle(c,x,label,sub,col,on){
+  c.save();
+  c.fillStyle="#26333b";rrect(c,x-9,28,18,13,4);c.fill();
+  c.fillStyle="rgba(210,225,235,.75)";c.fillRect(x-7,41,14,9);
+  c.fillStyle="rgba(220,235,245,.6)";c.strokeStyle=on?"#0e6b78":"#7f93a0";c.lineWidth=on?3:2;
+  rrect(c,x-24,50,48,58,9);c.fill();c.stroke();
+  c.fillStyle=col;rrect(c,x-22,68,44,38,7);c.fill();
+  c.fillStyle="#fff";c.fillRect(x-19,74,38,22);c.strokeStyle="#9aa9b1";c.lineWidth=1;c.strokeRect(x-19,74,38,22);
+  c.fillStyle="#12222b";c.font="bold "+(label.length>4?10:13)+"px "+FONT;c.textAlign="center";c.fillText(label,x,89);
+  c.fillStyle=css("--muted");c.font="12px "+FONT;c.fillText(sub,x,124);
+  c.restore();
+}
+function flaskPath(c,cx,by,sc){
+  // body: base half width 62, to neck half width 17 at height 105; neck up to 160
+  c.beginPath();
+  c.moveTo(cx-62*sc,by);c.lineTo(cx+62*sc,by);c.lineTo(cx+17*sc,by-105*sc);c.lineTo(cx+17*sc,by-160*sc);c.lineTo(cx-17*sc,by-160*sc);c.lineTo(cx-17*sc,by-105*sc);c.closePath();
+}
+function levelPx(V){return Math.min(140,Math.sqrt(Math.max(0,V)/125)*120)}
+function drawFlask(c,cx,by,showContents){
+  var V=liquid(),lp=levelPx(V),top=by-lp;
+  c.save();
+  // swirl motion
+  if(S.swirl>0){var a=S.swirl*8;c.translate(cx,by);c.rotate(Math.sin(a)*.05);c.translate(-cx,-by)}
+  c.beginPath();
+  // glass fill
+  flaskPath(c,cx,by,1);c.fillStyle="rgba(200,225,240,.14)";c.fill();
+  c.save();flaskPath(c,cx,by,1);c.clip();
+  // calcium pieces
+  var caLeft=S.ca>0?(1-Math.min(1,S.rw))*Math.min(1,S.ca/1.2):0;
+  if(S.ca>0&&(caLeft>.02||S.W<.5)){
+    var n=Math.max(2,Math.round(8*Math.min(1,S.ca/1.1)*(S.W<.5?1:caLeft)));
+    var r=rngSeed(7);
+    for(var i=0;i<n;i++){var px=cx-40+r()*80,py=by-5-r()*6,sz=(3+r()*5)*(S.W<.5?1:.4+.6*caLeft);c.fillStyle="#9aa3ab";c.strokeStyle="#5d666d";c.lineWidth=1;c.beginPath();c.ellipse(px,py,sz*1.4,sz,r()*3,0,6.3);c.fill();c.stroke()}
+  }
+  // liquid
+  if(V>.02){
+    c.fillStyle="rgba(165,205,230,.32)";c.fillRect(cx-70,top,140,lp+4);
+    if(S.turb>.01){
+      c.fillStyle="rgba(255,255,255,"+Math.min(.88,S.turb*.88).toFixed(3)+")";c.fillRect(cx-70,top,140,lp+4);
+      var now=performance.now()/1000;
+      for(var k=0;k<S.speck.length;k++){var sp=S.speck[k],yy=top+((sp.y+now*sp.s)%1)*lp,xx=cx+(sp.x-.5)*(80-(lp>0?(1-yy/by):0)*20);c.fillStyle="rgba(255,255,255,"+Math.min(.9,S.turb).toFixed(2)+")";c.beginPath();c.arc(xx,yy,sp.r,0,6.3);c.fill()}
+    }
+    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.6;c.beginPath();c.moveTo(cx-70,top);c.lineTo(cx+70,top);c.stroke();
+  }
+  // white solid on the bottom
+  var tot=S.W+S.Vh,solidShow=0;
+  if(tot>.01){
+    var ef=Math.min(1,S.evap/tot);
+    if(V<6&&V>.02)solidShow=(1-V/6)*.6;
+    if(V<=.02)solidShow=1;
+  }
+  if(solidShow>0){
+    var sm=Math.min(1,solidNoB()/2.8),hgt=(3+9*sm)*solidShow;
+    c.fillStyle="rgba(250,250,247,"+(.5+.5*solidShow).toFixed(2)+")";
+    c.beginPath();c.moveTo(cx-60,by);c.quadraticCurveTo(cx-35,by-hgt*1.3,cx,by-hgt);c.quadraticCurveTo(cx+35,by-hgt*1.3,cx+60,by);c.closePath();c.fill();
+    var rr=rngSeed(3);for(var j=0;j<24;j++){c.fillStyle="rgba(210,214,210,.5)";c.beginPath();c.arc(cx-48+rr()*96,by-1-rr()*hgt,1+rr()*1.8,0,6.3);c.fill()}
+  }
+  // bubbles
+  c.fillStyle="rgba(255,255,255,.35)";c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=1;
+  bubbles.forEach(function(b){c.beginPath();c.arc(b.x-(S.x-cx),b.y-(S.y-by),b.r,0,6.3);c.fill();c.stroke()});
+  c.restore();
+  // glass outline
+  c.strokeStyle=css("--muted");c.lineWidth=2.6;c.lineJoin="round";
+  c.beginPath();c.moveTo(cx-62,by);c.lineTo(cx+62,by);c.lineTo(cx+17,by-105);c.lineTo(cx+17,by-160);c.moveTo(cx-62,by);c.lineTo(cx-17,by-105);c.lineTo(cx-17,by-160);c.stroke();
+  c.beginPath();c.moveTo(cx-22,by-160);c.lineTo(cx+22,by-160);c.stroke();
+  c.strokeStyle="rgba(255,255,255,.4)";c.lineWidth=3;c.beginPath();c.moveTo(cx-38,by-14);c.lineTo(cx-14,by-92);c.stroke();
+  // graduations
+  c.fillStyle=css("--muted");c.strokeStyle=css("--muted");c.lineWidth=1.2;c.font="10px "+FONT;c.textAlign="left";
+  [25,50,75,100].forEach(function(m){var y=by-levelPx(m),hw=62-(62-17)*(by-y)/105;if(by-y>104)return;c.beginPath();c.moveTo(cx+hw-12,y);c.lineTo(cx+hw-2,y);c.stroke();c.fillText(m,cx+hw+2,y+3)});
+  // drops of water on the neck
+  if(S.steamI>.15){c.fillStyle="rgba(210,235,250,.8)";for(var d=0;d<6;d++){var rs=rngSeed(11+d),dy=by-120-rs()*34;c.beginPath();c.arc(cx-14+rs()*28,dy,1.6+rs()*1.4,0,6.3);c.fill()}}
+  c.restore();
+}
+function rngSeed(s){return function(){s=(s*9301+49297)%233280;return s/233280}}
+
+function drawScene(c){
+  c.fillStyle=css("--bench");c.fillRect(0,0,LW,LH);
+  c.fillStyle="rgba(0,0,0,.14)";c.fillRect(0,FLOOR,LW,LH-FLOOR);
+  // shelf bottles
+  if(!(S.pr&&S.pr.type==="ca"&&S.pr.p>.02))drawBottle(c,250,"Ca","calcium","#aab3bb",sel==="ca");
+  if(!(S.pr&&S.pr.type==="h2o"&&S.pr.p>.02))drawBottle(c,340,"H₂O","water","#a8d2ec",sel==="h2o");
+  drawBottle(c,430,"HCl","6 M acid","#d8e8c8",sel==="hcl");
+  // balance
+  c.fillStyle="#3b4752";rrect(c,62,374,176,26,6);c.fill();
+  c.fillStyle="#56636e";rrect(c,86,364,128,10,3);c.fill();
+  c.fillStyle="#0d1b21";rrect(c,92,378,116,18,3);c.fill();
+  c.fillStyle="#9be7d6";c.font="bold 15px ui-monospace,Menlo,Consolas,monospace";c.textAlign="right";
+  c.fillText(S.dispText+" g",200,392);
+  if(S.tare!=null){c.fillStyle="#ffcf7a";c.font="bold 10px "+FONT;c.textAlign="left";c.fillText("TARE",97,391)}
+  c.fillStyle=css("--muted");c.font="12px "+FONT;c.textAlign="center";c.fillText("Balance",150,420);
+  // ring stand + burner
+  c.fillStyle="#46525c";c.fillRect(578,FLOOR-8,100,8);
+  c.fillStyle="#8a98a3";c.fillRect(594,140,8,FLOOR-140);
+  c.strokeStyle="#6c7a85";c.lineWidth=5;c.beginPath();c.moveTo(598,S_ringY());c.lineTo(505+58,S_ringY());c.stroke();
+  c.lineWidth=4;c.beginPath();c.ellipse(505,S_ringY(),58,5,0,0,6.3);c.stroke();
+  c.fillStyle="rgba(120,130,138,.55)";c.fillRect(505-52,S_ringY()-2,104,4);
+  c.fillStyle=css("--muted");c.font="12px "+FONT;c.textAlign="center";c.fillText("Ring stand with wire gauze",505,FLOOR+22);
+  // burner
+  var bx=S.burnerX;
+  c.fillStyle="#2c353d";c.beginPath();c.ellipse(bx,FLOOR-2,34,6,0,0,6.3);c.fill();
+  var gr=c.createLinearGradient(bx-10,0,bx+10,0);gr.addColorStop(0,"#5a6670");gr.addColorStop(.4,"#b9c5cc");gr.addColorStop(1,"#4a555d");
+  c.fillStyle=gr;c.fillRect(bx-9,FLOOR-52,18,50);
+  c.fillStyle="#3b454d";c.fillRect(bx-12,FLOOR-34,24,8);
+  c.strokeStyle="#4b5862";c.lineWidth=4;c.beginPath();c.moveTo(bx-9,FLOOR-8);c.bezierCurveTo(bx-60,FLOOR-8,bx-70,FLOOR+8,bx-120,FLOOR+8);c.stroke();
+  if(S.burnerOn){
+    var t=performance.now()/1000,fl=1+Math.sin(t*18)*.06;
+    c.save();c.globalCompositeOperation="lighter";
+    var gh=(S.gentle?40:62)*fl;
+    var g2=c.createRadialGradient(bx,FLOOR-52,0,bx,FLOOR-52-gh*.5,gh);g2.addColorStop(0,"rgba(130,170,255,.9)");g2.addColorStop(1,"rgba(90,130,255,0)");
+    c.fillStyle=g2;c.save();c.translate(bx,FLOOR-52);c.scale(.45,1);c.translate(-bx,-(FLOOR-52));c.beginPath();c.ellipse(bx,FLOOR-52-gh*.55,gh*.5,gh*.8,0,0,6.3);c.fill();c.restore();
+    var g3=c.createRadialGradient(bx,FLOOR-56,0,bx,FLOOR-60-gh*.3,gh*.5);g3.addColorStop(0,"rgba(200,225,255,.95)");g3.addColorStop(1,"rgba(150,190,255,0)");
+    c.fillStyle=g3;c.beginPath();c.ellipse(bx,FLOOR-58-gh*.2,7,gh*.3,0,0,6.3);c.fill();
+    c.restore();
+  }
+  // cooling pad
+  c.fillStyle="#7a5a3a";rrect(c,640,FLOOR-4,130,10,3);c.fill();
+  c.fillStyle=css("--muted");c.font="12px "+FONT;c.textAlign="center";c.fillText("Cooling pad",705,FLOOR+22);
+  // cooling timer
+  if(S.coolT>0||S.loc==="pad"){
+    var v=Math.max(0,120-S.coolT*12),mm=Math.floor(v/60),ss=Math.floor(v%60);
+    c.fillStyle="rgba(10,20,25,.8)";rrect(c,650,14,120,34,6);c.fill();
+    c.fillStyle="#9be7d6";c.font="bold 16px ui-monospace,Menlo,Consolas,monospace";c.textAlign="center";c.fillText(mm+":"+(ss<10?"0":"")+ss,710,36);
+    c.fillStyle="#9fb0ba";c.font="10px "+FONT;c.textAlign="left";c.fillText("cooling",658,26);
+  }
+  // pour stream and falling items
+  if(stream&&S.pr&&S.pr.pose&&S.pr.type==="h2o"){var spo=S.pr.pose,surf2=Math.min(S.y-10,S.y-levelPx(liquid()));c.fillStyle="rgba(150,205,240,.85)";c.fillRect(spo.sx-2.5,spo.sy,5,Math.max(0,surf2-spo.sy))}
+  fall.forEach(function(d){
+    if(d.kind==="ca"){c.fillStyle="#9aa3ab";c.strokeStyle="#5d666d";c.beginPath();c.ellipse(d.x,d.y,4,3,0,0,6.3);c.fill();c.stroke()}
+    else{c.fillStyle="rgba(215,235,200,.9)";c.beginPath();c.ellipse(d.x,d.y,3,4,0,0,6.3);c.fill()}
+  });
+  // flask
+  drawFlask(c,S.x,S.y,true);
+  // ripples where drops land
+  ripples.forEach(function(r){var k=1-r.l/.6;c.strokeStyle="rgba(255,255,255,"+(.7*(1-k)).toFixed(2)+")";c.lineWidth=1.5;c.beginPath();c.ellipse(r.x,r.y,4+20*k,1.5+4*k,0,0,6.3);c.stroke()});
+  if(S.pr&&S.pr.pose)drawPourer(c,S.pr.type,S.pr.pose);
+  // acid label next to the flask
+  if(S.drops>0&&!S.tw){c.fillStyle="rgba(10,20,25,.78)";var lt="HCl: "+S.drops+(S.drops===1?" dropperful":" dropperfuls");c.font="bold 13px "+FONT;var tw=c.measureText(lt).width+16;var onR=S.x<300,lx=onR?S.x+30:S.x-30-tw;rrect(c,lx,S.y-128,tw,24,6);c.fill();c.fillStyle="#d8f0b8";c.textAlign="left";c.fillText(lt,lx+8,S.y-111)}
+  // dropper
+  if(S.da)drawDropper(c,dropPose(S.da.t));
+  // floating counter after the squeeze
+  if(S.pop){var pk=S.pop.t/1.7;c.globalAlpha=Math.max(0,1-pk);c.fillStyle="#c2410c";c.font="bold 20px "+FONT;var ptxt="+1  (dropperful "+S.pop.n+")";if(S.x<450){c.textAlign="left";c.fillText(ptxt,S.x+30,S.y-190-pk*22)}else{c.textAlign="right";c.fillText(ptxt,S.x-30,S.y-190-pk*22)}c.globalAlpha=1}
+  // tongs while moving a hot flask
+  if(S.tw&&S.tw.hot){c.strokeStyle="#aab4bb";c.lineWidth=4;c.lineCap="round";c.beginPath();c.moveTo(S.x-18,S.y-135);c.lineTo(S.x-60,S.y-215);c.moveTo(S.x+18,S.y-135);c.lineTo(S.x-45,S.y-215);c.stroke();c.fillStyle="#6b4a2a";c.fillRect(S.x-72,S.y-222,36,10)}
+  // steam
+  steam.forEach(function(p){var a=Math.max(0,p.l/1.6)*.35;var g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,"rgba(245,250,255,"+a.toFixed(3)+")");g.addColorStop(1,"rgba(245,250,255,0)");c.fillStyle=g;c.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)});
+  // spatter
+  c.fillStyle="#fff";specks.forEach(function(q){c.fillRect(q.x,q.y,3,3)});
+  // temperature
+  if(S.temp>40){c.fillStyle="#d9480f";c.font="bold 13px "+FONT;c.textAlign="right";c.fillText("hot: "+Math.round(S.temp)+" °C",S.x-72,S.y-30)}
+}
+function S_ringY(){return POS.stand.y+3}
+
+/* ---------- wiring ---------- */
+var last=performance.now();
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  try{
+    // burner position
+    var tx=S.gentle?568:505;S.burnerX+=(tx-S.burnerX)*Math.min(1,dt*6);
+    update(dt);drawScene(setup());
+  }catch(e){console.error(e)}
+  requestAnimationFrame(frame);
+}
+function bindHold(el,fn,rate){
+  var to=null,iv=null;
+  function stop(){clearTimeout(to);clearInterval(iv);to=iv=null}
+  el.addEventListener("pointerdown",function(e){
+    if(e.button>0)return;e.preventDefault();
+    var ok=fn();if(!ok)return;
+    to=setTimeout(function(){iv=setInterval(function(){if(!fn())stop()},rate())},340);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){el.addEventListener(ev,stop)});
+  el.addEventListener("click",function(e){if(e.detail===0)fn()});
+}
+function buildChips(){
+  var defs=[["ca","Calcium","#aab3bb"],["h2o","Water","#a8d2ec"],["hcl","6 M HCl","#d8e8c8"]];
+  var h="";
+  defs.forEach(function(d){h+='<button type="button" class="chip" data-id="'+d[0]+'" aria-pressed="false"><span class="sw" style="background:'+d[2]+'"></span><span>'+d[1]+'</span></button>'});
+  $("#chips").innerHTML=h;
+  Array.prototype.forEach.call($("#chips").children,function(b){b.addEventListener("click",function(){selectBottle(b.dataset.id)})});
+}
+$("#gog").addEventListener("click",function(){goggles=!goggles;this.setAttribute("aria-pressed",String(goggles));this.textContent=goggles?"🥽 Goggles on":"🥽 Put on goggles";coach(goggles?"Goggles on. Mass your empty flask on the balance.":"Goggles off.")});
+bindHold($("#bAdd"),add,function(){return sel==="hcl"?650:sel==="ca"?90:110});
+$("#bSwirl").addEventListener("click",swirl);
+$("#bTare").addEventListener("click",tare);
+$("#bClr").addEventListener("click",clearTare);
+$("#mBal").addEventListener("click",function(){moveFlask("balance")});
+$("#mStand").addEventListener("click",function(){moveFlask("stand")});
+$("#mPad").addEventListener("click",function(){moveFlask("pad")});
+$("#bLight").addEventListener("click",light);
+$("#bGentle").addEventListener("click",gentle);
+$("#bReset").addEventListener("click",function(){
+  newState();$("#bLight").setAttribute("aria-pressed","false");$("#bLight").textContent="Light burner";
+  $("#bGentle").setAttribute("aria-pressed","false");$("#bGentle").textContent="Push burner toward the pole";
+  coach("A new, clean flask is on the balance. Mass it first.");
+});
+newState();buildChips();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
