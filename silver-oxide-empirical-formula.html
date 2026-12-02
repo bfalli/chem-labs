@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Empirical Formula of Silver Oxide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F1; --panel:#FFFFFF; --ink:#1B1F22; --muted:#596168; --line:#CDD3D8;
+  --accent:#3D5A6C; --accent-ink:#FFFFFF; --accent-soft:#E3EAEF;
+  --good:#1D6F48; --good-soft:#E2F2E9; --warn:#9A4300; --warn-soft:#FBEBDD;
+  --steel:#9AA3AC; --steel-dark:#5E6873; --porcelain:#F4F2EC; --porc-edge:#A9A497; --label:#1B1F22;
+  color-scheme: light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121517; --panel:#1B1F22; --ink:#E6EAED; --muted:#9EA7AF; --line:#323A41;
+    --accent:#9CC0D4; --accent-ink:#0F1C24; --accent-soft:#1F2C34;
+    --good:#7FD1A6; --good-soft:#18302A; --warn:#F2B27A; --warn-soft:#3A2817;
+    --steel:#6F7983; --steel-dark:#4A535C; --porcelain:#E9E6DD; --porc-edge:#8E8A7E; --label:#E6EAED;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121517; --panel:#1B1F22; --ink:#E6EAED; --muted:#9EA7AF; --line:#323A41;
+  --accent:#9CC0D4; --accent-ink:#0F1C24; --accent-soft:#1F2C34;
+  --good:#7FD1A6; --good-soft:#18302A; --warn:#F2B27A; --warn-soft:#3A2817;
+  --steel:#6F7983; --steel-dark:#4A535C; --porcelain:#E9E6DD; --porc-edge:#8E8A7E; --label:#E6EAED;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;margin:0}
+header{max-width:1240px;margin:0 auto;padding:22px 20px 8px}
+header h1{font-size:clamp(1.5rem,3.2vw,2.15rem)}
+header p{margin:6px 0 0;color:var(--muted);max-width:76ch}
+.wrap{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:1.15rem;margin-bottom:8px}
+.side{display:flex;flex-direction:column;gap:14px}
+.eqn{margin:2px 0;font-weight:700}
+#rig{width:100%;max-height:62vh;display:block;margin:0 auto}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+@media (max-width:600px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.readout{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.readout span{display:block;color:var(--muted);font-size:.8rem}
+.readout b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:7px 10px;border-radius:10px;cursor:pointer}
+.step .box{flex:0 0 20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:.8rem}
+.step.done{border-color:var(--good);background:var(--good-soft)}
+.step.done .box{background:var(--good);border-color:var(--good);color:var(--panel)}
+.step:disabled{cursor:not-allowed;opacity:.5}
+.step.done:disabled{opacity:1}
+.grp{font-size:.82rem;color:var(--muted);font-weight:700;margin:8px 0 0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{appearance:none;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
+.btn.primary,.btn.on{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{min-height:3em;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+details ol{padding-left:1.2em;margin:.5em 0}
+details li{margin:.25em 0}
+summary{cursor:pointer;font-weight:700}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{font-size:.84rem;color:var(--muted);font-weight:700}
+td input{font:inherit;padding:5px 7px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:90px}
+td input.ok{border-color:var(--good);background:var(--good-soft)}
+td input.bad{border-color:var(--warn);background:var(--warn-soft)}
+.feedback li{margin:.2em 0}
+.lower{margin-top:18px;display:flex;flex-direction:column;gap:18px}
+.teacher{border:2px dashed var(--accent)}
+.svgtext{fill:var(--muted);font-size:11px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Empirical formula of silver oxide</h1>
+  <p>Heat a weighed sample of silver oxide until only silver metal is left. The mass that disappears is the oxygen. Use the masses of silver and oxygen to find the simplest whole-number ratio of atoms in the compound.</p>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <p class="eqn">Mass of silver oxide = mass of silver + mass of oxygen</p>
+    <p class="note" style="margin-top:2px">Silver oxide is a black-brown powder. When heated strongly, it breaks down into silver metal (a dull gray-white solid) and oxygen gas, which escapes.</p>
+  </section>
+
+  <div class="grid" style="margin-top:18px">
+    <section class="card" aria-label="Apparatus">
+      <svg id="rig" viewBox="0 30 600 340" role="img" aria-label="Crucible on a clay triangle above a burner, a wire gauze, and a balance"></svg>
+      <div class="readouts">
+        <div class="readout"><span>Trial</span><b id="trialOut">1</b></div>
+        <div class="readout"><span>Clock</span><b id="clockOut">0 min</b></div>
+        <div class="readout"><span>Burner</span><b id="burnOut">off</b></div>
+        <div class="readout"><span>Balance</span><b id="balOut">—</b></div>
+      </div>
+      <div class="btnrow" role="group" aria-label="Speed"><span class="note" style="margin:8px 4px 0 0">Speed</span><button class="btn on" data-speed="1">1 s = 1 min</button><button class="btn" data-speed="3">1 s = 3 min</button></div>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2 id="stepTitle">Trial 1 steps</h2>
+        <div class="steps">
+          <button class="step" id="sSetup"><span class="box" aria-hidden="true"></span>Set up the ring stand, clay triangle, and burner</button>
+          <p class="grp">Empty crucible</p>
+          <button class="step" id="sPre"><span class="box" aria-hidden="true"></span>Heat the empty crucible and lid for 1 minute</button>
+          <button class="step" id="sMove1"><span class="box" aria-hidden="true"></span>Move the crucible to the wire gauze with tongs</button>
+          <button class="step" id="sCool1"><span class="box" aria-hidden="true"></span>Let the crucible cool (10 min)</button>
+          <button class="step" id="sW1"><span class="box" aria-hidden="true"></span>Place the empty crucible and lid on the balance and weigh</button>
+          <p class="grp">Silver oxide</p>
+          <button class="step" id="sAdd"><span class="box" aria-hidden="true"></span>With the crucible on the balance, add about 0.5 g of silver oxide</button>
+          <button class="step" id="sH1"><span class="box" aria-hidden="true"></span>Heat gently, brushing the bottom with the flame (3 min)</button>
+          <button class="step" id="sH2"><span class="box" aria-hidden="true"></span>Heat with the burner under the crucible (10 min)</button>
+          <button class="step" id="sH3"><span class="box" aria-hidden="true"></span>Heat with the hottest part of the flame (10 min)</button>
+          <button class="step" id="sMove2"><span class="box" aria-hidden="true"></span>Turn off the burner and move the crucible to the wire gauze</button>
+          <button class="step" id="sCool2"><span class="box" aria-hidden="true"></span>Let the crucible cool (10 min)</button>
+          <button class="step" id="sW3"><span class="box" aria-hidden="true"></span>Place the crucible on the balance and weigh</button>
+          <p class="grp">Heat to constant mass</p>
+          <button class="step" id="sRe"><span class="box" aria-hidden="true"></span>Reheat with the hottest flame (5 min)</button>
+          <button class="step" id="sReMove"><span class="box" aria-hidden="true"></span>Turn off the burner and move the crucible to the wire gauze</button>
+          <button class="step" id="sReCool"><span class="box" aria-hidden="true"></span>Let the crucible cool (10 min)</button>
+          <button class="step" id="sReW"><span class="box" aria-hidden="true"></span>Place the crucible on the balance and weigh again</button>
+          <p class="note" id="cmNote" style="margin:2px 0 4px">Repeat until two weighings in a row agree within 0.002 g.</p>
+          <p class="grp">Finish</p>
+          <button class="step" id="sLook"><span class="box" aria-hidden="true"></span>Zoom in on the product</button>
+          <button class="step" id="sClean"><span class="box" aria-hidden="true"></span>Empty and clean the crucible for the next trial</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">Start by setting up the ring stand, clay triangle, and burner.</div>
+      </section>
+      <section class="card">
+        <details>
+          <summary>Procedure</summary>
+          <ol>
+            <li>Set the crucible in a clay triangle on a ring stand, about 1 cm above the top of the burner.</li>
+            <li>Heat the empty crucible and lid for about 1 minute to drive off moisture. Move it to a wire gauze with tongs and let it cool.</li>
+            <li>Place the cool, empty crucible and lid on the balance and weigh to 0.001 g.</li>
+            <li>With the crucible still on the balance, add about 0.5 g of silver oxide and record the new mass.</li>
+            <li>With the lid on, heat gently for 2–3 minutes by brushing the bottom of the crucible with the flame.</li>
+            <li>Set the burner under the crucible and heat for 10 minutes, then heat with the hottest part of the flame for 10 more minutes.</li>
+            <li>Turn off the burner, move the crucible and lid to the wire gauze, and let them cool for at least 10 minutes.</li>
+            <li>Weigh the crucible, lid, and silver.</li>
+            <li>Heat to constant mass: reheat with the hottest flame for 5 minutes, cool, and weigh again. Repeat until two weighings in a row agree within 0.002 g.</li>
+            <li>Look at the product, empty the crucible into the waste container, and repeat for trials 2 and 3.</li>
+          </ol>
+          <p class="note">A hot crucible looks exactly like a cold one. Handle it only with tongs.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card" aria-labelledby="dTitle">
+      <h2 id="dTitle">Data table</h2>
+      <p class="note" style="margin-bottom:8px">Type each balance reading as soon as you take it. In the last column, record the final reading once the mass is constant.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Trial</th><th>Crucible + lid (g)</th><th>Crucible + lid + silver oxide (g)</th><th>Crucible + lid + silver, first heating (g)</th><th>Crucible + lid + silver, constant mass (g)</th><th>Appearance of product</th></tr></thead>
+          <tbody id="dBody"></tbody>
+        </table>
+      </div>
+      <div class="btnrow"><button class="btn primary" id="bCheck">Check my readings</button><button class="btn" id="bCopy">Copy table</button></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <textarea id="manualCopy" hidden readonly rows="6" style="width:100%;margin-top:8px;font:inherit"></textarea>
+    </section>
+
+    <div id="zoom" hidden role="dialog" aria-modal="true" aria-labelledby="zTitle" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+      <div class="card" style="max-width:560px;width:100%">
+        <h2 id="zTitle">Close-up of the product</h2>
+        <svg id="zSvg" viewBox="0 0 400 300" role="img" aria-label="Magnified top-down view of the product in the crucible" style="width:100%;display:block;border-radius:10px;background:#2a2d30"></svg>
+        <p id="zText" style="margin:10px 0 0"></p>
+        <div class="btnrow"><button class="btn primary" id="zClose">Close</button></div>
+      </div>
+    </div>
+
+    <section class="card teacher" id="teacher" hidden aria-labelledby="tTitle">
+      <h2 id="tTitle">Teacher key</h2>
+      <p class="note">Shown only when the page address ends in #teacher.</p>
+      <div id="tBody"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function rnd(a,b){return a+Math.random()*(b-a);}
+var M_AG=107.868, M_O=15.999, M_OX=2*M_AG+M_O, FAG=2*M_AG/M_OX;   // FAG = mass fraction of silver in Ag2O
+var CRUCIBLE = Math.round(rnd(18.5,24.5)*1000)/1000;               // crucible + lid, this session
+var MAXTRIALS=4;
+
+var S={setup:false, speed:1, trials:[], busy:null, anim:null};
+function newTrial(){
+  return {n:S.trials.length+1, pre:false, pos:"stand", T:22, burner:"off", wet:Math.round(rnd(0.003,0.006)*1000)/1000,
+    w1:null, w2:null, w3:null, wre:null, ox:0, F:0, kf:rnd(0.85,1.15), spat:0, h1:false, h2:false, h3:false, moved1:false, cooled1:false,
+    moved2:false, cooled2:false, re:{h:false,m:false,c:false,w:false,on:false}, reCount:0, constant:false, looked:false, clock:0, hotAt:{}, done:false, seed:Math.floor(rnd(1,1e6))};
+}
+var tr=newTrial(); S.trials.push(tr);
+
+/* ---------- physics ---------- */
+function oxLeft(t){ return t.ox*(1-t.F); }
+function agMass(t){ return t.ox*t.F*FAG; }
+function trueMass(t){ return CRUCIBLE + t.wet + oxLeft(t) + agMass(t); }
+// a hot object on a balance reads low (warm air rises around it)
+function reading(t){ var hot = t.T>30 ? -0.00005*(t.T-25) : 0; return Math.round((trueMass(t)+hot+rnd(-0.0003,0.0003))*1000)/1000; }
+var TARGET={off:22, pre:420, gentle:280, med:470, max:640};
+function k(T){ return T<250 ? 0 : 0.15*Math.exp((T-470)/60); }   // decomposition rate, per minute
+
+/* ---------- timed actions ---------- */
+// each action: {mins, burner, pos, onDone}
+function run(mins, burner, pos, done){ S.busy={left:mins, burner:burner, done:done}; tr.burner=burner; tr.pos=pos; update(); }
+function tick(dtMin, idle){
+  var t=tr, tgt = t.pos==="stand" ? TARGET[t.burner] : 22, tau = t.burner==="off" ? (t.pos==="stand"?3:2) : 1.2;
+  t.T += (tgt - t.T)*(1-Math.exp(-dtMin/tau));
+  if (t.T>100 && t.wet>0 && t.pos==="stand") t.wet=Math.max(0, t.wet-0.02*dtMin);
+  if (t.ox>0){ var kk=k(t.T)*t.kf; t.F = 1-(1-t.F)*Math.exp(-kk*dtMin); }
+  if (!idle) t.clock += dtMin;
+}
+
+/* ---------- UI ---------- */
+function say(s){ $("status").textContent=s; }
+function setStep(id, done, en){ var b=$(id); b.classList.toggle("done",!!done); b.disabled=!en||!!done||!!S.busy||!!S.anim; b.querySelector(".box").textContent=done?"✓":""; }
+function heated(t){ return t.h1||t.h2||t.h3; }
+function update(){
+  var t=tr;
+  $("stepTitle").textContent="Trial "+t.n+" steps";
+  setStep("sSetup", S.setup, true);
+  setStep("sPre", t.pre, S.setup && t.w1===null);
+  setStep("sMove1", t.moved1, t.pre && t.pos==="stand" && t.w1===null);
+  setStep("sCool1", t.cooled1, t.moved1 && t.w1===null);
+  setStep("sW1", t.w1!==null, S.setup);
+  setStep("sAdd", t.w2!==null, t.w1!==null);
+  setStep("sH1", t.h1, t.w2!==null && !t.h2 && !t.h3 && !t.moved2);
+  setStep("sH2", t.h2, t.w2!==null && !t.h3 && !t.moved2);
+  setStep("sH3", t.h3, t.w2!==null && !t.moved2);
+  setStep("sMove2", t.moved2, heated(t));
+  setStep("sCool2", t.cooled2, t.moved2);
+  setStep("sW3", t.w3!==null, t.moved2);
+  var r=t.re;
+  setStep("sRe", t.constant || r.h, t.w3!==null && !t.constant && !r.on);
+  setStep("sReMove", r.m, r.h && !r.m);
+  setStep("sReCool", r.c, r.m && !r.w);
+  setStep("sReW", r.w || t.constant, r.m && !r.w);
+  $("cmNote").textContent = t.constant ? "Constant mass reached after "+t.reCount+" reheating"+(t.reCount>1?"s":"")+"." : (t.reCount>0 ? "Reheating "+t.reCount+" done. The mass is not constant yet, so reheat again." : "Repeat until two weighings in a row agree within 0.002 g.");
+  setStep("sLook", t.looked, t.constant);
+  setStep("sClean", false, t.constant && S.trials.length<MAXTRIALS);
+  if (S.trials.length>=MAXTRIALS && t.constant) $("sClean").lastChild.textContent="Four trials is the limit";
+  $("trialOut").textContent=t.n;
+  $("burnOut").textContent={off:"off",pre:"on",gentle:"gentle (brushing)",med:"medium",max:"hottest flame"}[t.burner];
+  renderTable();
+}
+$("sSetup").onclick=function(){ S.setup=true; say("Ring stand, clay triangle, and burner set up, with the crucible about 1 cm above the burner."); update(); };
+$("sPre").onclick=function(){ say("Heating the empty crucible and lid…"); run(1,"pre","stand",function(){ tr.pre=true; tr.burner="off"; say("Burner off. The empty crucible is hot, even though it looks the same as before."); }); };
+$("sMove1").onclick=function(){ tr.moved1=true; tr.pos="gauze"; say("Crucible and lid moved to the wire gauze with tongs."); update(); };
+$("sCool1").onclick=function(){ say("Cooling…"); run(10,"off","gauze",function(){ tr.cooled1=true; say("10 minutes of cooling. The crucible is back near room temperature."); }); };
+$("sW1").onclick=function(){ weigh("w1","Empty crucible and lid"); };
+$("sAdd").onclick=function(){
+  var target=Math.round(rnd(0.480,0.520)*1000)/1000;
+  tr.pos="balance"; say("Adding silver oxide with a spatula…");
+  S.anim={t:0, dur:2.2, from:tr.w1, target:target, done:function(){ tr.ox=target; tr.w2=reading(tr); show(tr.w2); say("Silver oxide added. Crucible, lid, and silver oxide: "+tr.w2.toFixed(3)+" g. Record it."); }};
+  update(); };
+function startHeat(stage, mins, label, flag){
+  if ((stage==="med"||stage==="max") && !tr.h1 && tr.spat===0 && tr.F<0.3){ tr.spat=Math.round(rnd(0.012,0.028)*1000)/1000; tr.ox=Math.max(0,tr.ox-tr.spat); say("The strong flame heated the powder too quickly, and you hear it popping. Some solid spatters out of the crucible."); }
+  else say(label);
+  run(mins, stage, "stand", function(){ tr[flag]=true; say("Heating step finished."); });
+}
+$("sH1").onclick=function(){ startHeat("gentle",3,"Heating gently with the lid on…","h1"); };
+$("sH2").onclick=function(){ startHeat("med",10,"Heating with the burner under the crucible…","h2"); };
+$("sH3").onclick=function(){ startHeat("max",10,"Heating with the hottest part of the flame…","h3"); };
+$("sMove2").onclick=function(){ tr.moved2=true; tr.burner="off"; tr.pos="gauze"; say("Burner off. Crucible and lid moved to the wire gauze."); update(); };
+$("sCool2").onclick=function(){ say("Cooling…"); run(10,"off","gauze",function(){ tr.cooled2=true; say("10 minutes of cooling. Ready to weigh."); }); };
+$("sW3").onclick=function(){ weigh("w3","Crucible, lid, and silver after the first heating"); };
+$("sRe").onclick=function(){ tr.re={h:false,m:false,c:false,w:false,on:true}; say("Reheating with the hottest flame…"); run(5,"max","stand",function(){ tr.re.h=true; say("Reheating finished. Turn off the burner and move the crucible to the wire gauze."); }); };
+$("sReMove").onclick=function(){ tr.re.m=true; tr.burner="off"; tr.pos="gauze"; say("Burner off. Crucible and lid moved to the wire gauze."); update(); };
+$("sReCool").onclick=function(){ say("Cooling…"); run(10,"off","gauze",function(){ tr.re.c=true; say("10 minutes of cooling. Ready to weigh."); }); };
+$("sReW").onclick=function(){
+  var prev = tr.wre!==null ? tr.wre : tr.w3;
+  tr.hotAt.wre=tr.T; tr.pos="balance"; tr.wre=reading(tr); show(tr.wre); tr.reCount++; tr.re.w=true; tr.re.on=false;
+  var d=Math.abs(tr.wre-prev);
+  if (d<=0.002){ tr.constant=true; say("Weighed again: "+tr.wre.toFixed(3)+" g, within "+d.toFixed(3)+" g of the last weighing. Constant mass reached, so the reaction is complete. Record this as your final mass."); }
+  else { tr.re={h:false,m:false,c:false,w:false,on:false}; say("Weighed again: "+tr.wre.toFixed(3)+" g, a change of "+d.toFixed(3)+" g from the last weighing. The mass is not constant yet. Reheat and weigh again."); }
+  update(); renderTeacher(); };
+$("sLook").onclick=function(){ tr.looked=true; openZoom(); update(); };
+function openZoom(){
+  var t=tr, left=1-t.F;
+  $("zSvg").innerHTML=productSVG(t);
+  $("zText").textContent = left>0.03 ? "Gray-white silver with many black specks and patches of unreacted silver oxide."
+    : left>0.004 ? "Mostly gray-white silver, with a few small black specks of silver oxide."
+    : "A dull gray-white, porous silver cake with a slight metallic sheen where it catches the light. It is cracked and slightly shrunk away from the crucible wall. No black silver oxide is visible.";
+  $("zoom").hidden=false; $("zClose").focus();
+}
+$("zClose").onclick=function(){ $("zoom").hidden=true; $("sLook").focus(); };
+$("zoom").addEventListener("click",function(e){ if (e.target===this){ this.hidden=true; } });
+document.addEventListener("keydown",function(e){ if (e.key==="Escape") $("zoom").hidden=true; });
+$("sClean").onclick=function(){ if (S.trials.length>=MAXTRIALS) return; tr.done=true; tr=newTrial(); tr.pos="gauze"; S.trials.push(tr); show(null); say("Crucible emptied into the waste container and cleaned. Start trial "+tr.n+" by heating the empty crucible."); update(); renderTeacher(); };
+function weigh(key,label){ tr.hotAt[key]=tr.T; tr.pos="balance"; tr[key]=reading(tr); show(tr[key]); say("Crucible on the balance. "+label+": "+tr[key].toFixed(3)+" g. Record it in the data table."); update(); renderTeacher(); }
+var shown=null; function show(v){ shown=v; $("balOut").textContent = v===null?"—":v.toFixed(3)+" g"; }
+document.querySelectorAll("[data-speed]").forEach(function(b){ b.onclick=function(){ S.speed=+b.dataset.speed; document.querySelectorAll("[data-speed]").forEach(function(o){o.classList.toggle("on",o===b);}); }; });
+
+/* ---------- data table ---------- */
+var built=0;
+function renderTable(){
+  var body=$("dBody");
+  for (var i=built;i<S.trials.length;i++){
+    var r=document.createElement("tr"); r.dataset.i=i;
+    r.innerHTML='<td>'+(i+1)+'</td>'+["w1","w2","w3","wre"].map(function(k){return '<td><input data-k="'+k+'" inputmode="decimal" aria-label="Trial '+(i+1)+' '+k+'"></td>';}).join("")+'<td><input data-k="look" aria-label="Trial '+(i+1)+' appearance" style="min-width:160px"></td>';
+    body.appendChild(r);
+  }
+  built=S.trials.length;
+}
+$("bCheck").onclick=function(){
+  var out=[];
+  S.trials.forEach(function(t,i){
+    var row=$("dBody").querySelector('tr[data-i="'+i+'"]'); if (!row || t.w1===null) return;
+    var msgs=[];
+    ["w1","w2","w3","wre"].forEach(function(k){
+      var el=row.querySelector('[data-k="'+k+'"]'), v=parseFloat(el.value);
+      if (t[k]===null){ el.classList.remove("ok","bad"); return; }
+      var ok=!isNaN(v)&&Math.abs(v-t[k])<0.0015; el.classList.toggle("ok",ok); el.classList.toggle("bad",!ok);
+      if (!ok) msgs.push({w1:"the empty crucible mass",w2:"the silver oxide mass",w3:"the silver mass",wre:"the constant-mass reading"}[k]+" doesn’t match the balance");
+    });
+    if (t.hotAt.w1>35) msgs.push("the empty crucible was weighed while still hot");
+    if (t.hotAt.w3>35 || t.hotAt.wre>35) msgs.push("the crucible was still hot when you weighed the silver");
+    if (t.w3!==null && !t.constant) msgs.push("you haven’t reached constant mass yet");
+    if (!t.pre) msgs.push("the empty crucible wasn’t heated first, so moisture on it was counted as part of its mass");
+    if (t.spat>0) msgs.push("some solid spattered out because the powder was heated strongly too soon");
+    if (t.constant && 1-t.F>0.004) msgs.push("not all the silver oxide decomposed (about "+Math.round((1-t.F)*100)+"% was left)");
+    out.push("<li><strong>Trial "+(i+1)+":</strong> "+(msgs.length?msgs.join("; ")+".":"all readings check out and the procedure was clean.")+"</li>");
+  });
+  $("feedback").innerHTML = out.length ? "<ul>"+out.join("")+"</ul>" : "<p>Take some readings first.</p>";
+};
+$("bCopy").onclick=function(){
+  var L=["Trial\tCrucible + lid (g)\tCrucible + lid + silver oxide (g)\tCrucible + lid + silver, first heating (g)\tCrucible + lid + silver, constant mass (g)\tAppearance"];
+  $("dBody").querySelectorAll("tr").forEach(function(r){ L.push([+r.dataset.i+1].concat(["w1","w2","w3","wre","look"].map(function(k){return r.querySelector('[data-k="'+k+'"]').value;})).join("\t")); });
+  var text=L.join("\n"), html="<table border='1' cellpadding='4' style='border-collapse:collapse;color:#000;font-family:Calibri,Arial'>"+L.map(function(l,i){var c=i?"td":"th";return "<tr>"+l.split("\t").map(function(x){return "<"+c+">"+x+"</"+c+">";}).join("")+"</tr>";}).join("")+"</table>", ok=false;
+  try{ var box=document.createElement("div"); box.style.cssText="position:fixed;left:-9999px;background:#fff"; box.innerHTML=html; document.body.appendChild(box);
+    var rg=document.createRange(); rg.selectNodeContents(box); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(rg); ok=document.execCommand("copy"); sel.removeAllRanges(); document.body.removeChild(box);}catch(e){}
+  if (ok) say("Copied as a table. Paste it into Word, Google Docs, Excel, or Sheets.");
+  else { var ta=$("manualCopy"); ta.hidden=false; ta.value=text; ta.select(); say("This browser blocked copying. The data is selected below; press Ctrl+C (⌘C on a Mac)."); }
+};
+
+/* ---------- drawing ---------- */
+function crucible(cx, by, t, scale){
+  var s=scale||1, w1=46*s, w2=30*s, h=34*s, g="";
+  var glow = t.T>480 ? Math.min(0.75,(t.T-480)/220) : 0;
+  g+='<path d="M'+(cx-w1/2)+' '+(by-h)+' L'+(cx-w2/2)+' '+by+' L'+(cx+w2/2)+' '+by+' L'+(cx+w1/2)+' '+(by-h)+' Z" fill="var(--porcelain)" stroke="var(--porc-edge)" stroke-width="1.4"/>';
+  if (glow>0) g+='<path d="M'+(cx-w1/2)+' '+(by-h)+' L'+(cx-w2/2)+' '+by+' L'+(cx+w2/2)+' '+by+' L'+(cx+w1/2)+' '+(by-h)+' Z" fill="rgba(255,90,30,'+glow.toFixed(2)+')"/>';
+  var oxShown = (S.anim && t===tr) ? S.anim.target*Math.min(1,S.anim.t/S.anim.dur) : t.ox;
+  if (oxShown>0){ // powder: black silver oxide blending to gray-white silver
+    var f=t.F, c=[Math.round(40+f*170),Math.round(34+f*172),Math.round(30+f*172)];
+    var fr=Math.min(1,oxShown/0.5); g+='<ellipse cx="'+cx+'" cy="'+(by-6*s-3*s*fr)+'" rx="'+(10*s+6*s*fr)+'" ry="'+(3*s+2*s*fr)+'" fill="rgb('+c+')"/>';
+    if (f>0.5 && f<0.996) for (var i=0;i<Math.round((1-f)*60)+2;i++) g+='<circle cx="'+(cx-12*s+((i*37)%24)*s)+'" cy="'+(by-10*s+((i*13)%5)*s)+'" r="'+(1.1*s)+'" fill="#1d1a18"/>';
+  }
+  g+='<ellipse cx="'+cx+'" cy="'+(by-h-1)+'" rx="'+(w1/2+3)+'" ry="'+(4*s)+'" fill="var(--porcelain)" stroke="var(--porc-edge)" stroke-width="1.2"/><circle cx="'+cx+'" cy="'+(by-h-5*s)+'" r="'+(3*s)+'" fill="var(--porcelain)" stroke="var(--porc-edge)"/>';
+  return g;
+}
+var phase=0;
+function draw(){
+  var t=tr, s="";
+  s+='<rect x="0" y="336" width="600" height="34" fill="var(--line)" opacity=".5"/>';
+  // ring stand
+  s+='<rect x="40" y="326" width="200" height="10" rx="3" fill="var(--steel)"/><rect x="56" y="40" width="7" height="290" fill="var(--steel)"/>';
+  s+='<rect x="60" y="190" width="80" height="5" fill="var(--steel)"/><ellipse cx="160" cy="192" rx="36" ry="6" fill="none" stroke="var(--steel)" stroke-width="5"/>';
+  if (S.setup) s+='<path d="M128 192 L160 200 L192 192" fill="none" stroke="#C9B8A0" stroke-width="5" stroke-linecap="round"/>';
+  // burner
+  var bx = t.burner==="gentle" ? 160+Math.sin(phase*3)*16 - 20 : 160, burnerTilt = t.burner==="gentle";
+  if (S.setup){
+    s+='<g transform="'+(burnerTilt?'rotate(-14 '+bx+' 330)':'')+'"><rect x="'+(bx-7)+'" y="262" width="14" height="62" rx="3" fill="var(--steel-dark)"/><rect x="'+(bx-22)+'" y="322" width="44" height="8" rx="3" fill="var(--steel-dark)"/>';
+    var fh={off:0,pre:46,gentle:30,med:44,max:62}[t.burner]||0;
+    if (fh>0 && S.busy){ var fl=fh*(0.92+0.08*Math.sin(phase*22));
+      s+='<path d="M'+(bx-8)+' 262 Q'+(bx)+' '+(262-fl*1.35)+' '+(bx+8)+' 262 Z" fill="rgba(90,140,255,.45)"/><path d="M'+(bx-4)+' 262 Q'+bx+' '+(262-fl*0.7)+' '+(bx+4)+' 262 Z" fill="rgba(60,90,230,.85)"/>'; }
+    s+='</g>';
+  }
+  // wire gauze and balance
+  s+='<rect x="285" y="326" width="110" height="10" rx="2" fill="#7E858C"/><rect x="305" y="324" width="70" height="4" fill="#E3E0D8"/><text class="svgtext" x="340" y="352" text-anchor="middle">wire gauze</text>';
+  s+='<rect x="430" y="290" width="140" height="46" rx="8" fill="var(--steel-dark)"/><rect x="446" y="282" width="108" height="9" rx="3" fill="var(--steel)"/>';
+  s+='<rect x="458" y="300" width="84" height="24" rx="4" fill="#0F1A12"/><text x="536" y="318" text-anchor="end" font-size="14" fill="#8EF5A6" font-family="Atkinson Hyperlegible,ui-monospace,monospace">'+(shown===null?"0.000":shown.toFixed(3))+' g</text>';
+  // crucible
+  if (S.setup){
+    if (t.pos==="stand") s+=crucible(160,200,t);
+    else if (t.pos==="gauze") s+=crucible(340,324,t);
+    else if (t.pos==="balance") s+=crucible(500,282,t);
+  }
+  if (S.anim){ // spatula tipping powder into the crucible
+    var a=S.anim, k=Math.min(1,a.t/a.dur), wob=Math.sin(phase*14)*2;
+    s+='<g transform="rotate('+(-18+wob)+' 560 200)"><rect x="470" y="196" width="96" height="5" rx="2" fill="#9AA3AC"/><ellipse cx="478" cy="198" rx="12" ry="4" fill="#9AA3AC"/>'+(k<0.95?'<ellipse cx="478" cy="195" rx="9" ry="3" fill="#2a2420"/>':'')+'</g>';
+    if (k<0.95) for (var i=0;i<6;i++){ var yy=212+((phase*120+i*9)%40); s+='<circle cx="'+(494+Math.sin(i)*3)+'" cy="'+yy+'" r="1.6" fill="#2a2420"/>'; }
+  }
+  $("rig").innerHTML=s;
+  $("clockOut").textContent=Math.floor(tr.clock)+" min";
+}
+
+/* ---------- close-up of the product ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function productSVG(t){
+  var r=mulberry(t.seed), cx=200, cy=150, s="", left=1-t.F;
+  s+='<defs><radialGradient id="bowl" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#F7F5EF"/><stop offset=".75" stop-color="#DCD8CC"/><stop offset="1" stop-color="#B9B4A6"/></radialGradient>'+
+     '<radialGradient id="ag" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#E4E5E2"/><stop offset=".55" stop-color="#BFC1BE"/><stop offset="1" stop-color="#8E918F"/></radialGradient>'+
+     '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="'+(t.seed%97)+'"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.35  0 0 0 0 0.34  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="138" fill="url(#bowl)" stroke="#A9A497" stroke-width="3"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="122" fill="none" stroke="rgba(120,112,95,.25)" stroke-width="6"/>';
+  // the silver cake: an irregular, shrunken, cracked disk
+  var pts=[], n=28; for (var i=0;i<n;i++){ var a=i/n*2*Math.PI, rr=92+r()*14; pts.push([cx+rr*Math.cos(a), cy+rr*0.92*Math.sin(a)]); }
+  var d="M"+pts[0][0].toFixed(1)+" "+pts[0][1].toFixed(1); for (i=1;i<n;i++) d+=" L"+pts[i][0].toFixed(1)+" "+pts[i][1].toFixed(1); d+=" Z";
+  s+='<path d="'+d+'" fill="url(#ag)" stroke="#7B7E7C" stroke-width="1.2"/><path d="'+d+'" fill="#000" filter="url(#grain)" opacity=".55"/>';
+  // pores and lumps
+  for (i=0;i<140;i++){ var a2=r()*2*Math.PI, rr2=Math.sqrt(r())*88, x=cx+rr2*Math.cos(a2), y=cy+rr2*0.9*Math.sin(a2), rad=0.8+r()*2.4;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="'+(r()<0.6?'rgba(90,92,92,.55)':'rgba(240,241,238,.75)')+'"/>'; }
+  // cracks
+  for (i=0;i<5;i++){ var a3=r()*2*Math.PI, x0=cx+20*Math.cos(a3), y0=cy+20*Math.sin(a3), path="M"+x0.toFixed(1)+" "+y0.toFixed(1), x1=x0, y1=y0;
+    for (var j=0;j<6;j++){ x1+=Math.cos(a3+(r()-0.5)*0.9)*13; y1+=Math.sin(a3+(r()-0.5)*0.9)*13; path+=" L"+x1.toFixed(1)+" "+y1.toFixed(1); }
+    s+='<path d="'+path+'" fill="none" stroke="rgba(70,72,72,.7)" stroke-width="1.4"/>'; }
+  // dull metallic sheen
+  s+='<ellipse cx="'+(cx-30)+'" cy="'+(cy-34)+'" rx="38" ry="14" fill="rgba(255,255,255,.28)" transform="rotate(-20 '+(cx-30)+' '+(cy-34)+')"/>';
+  for (i=0;i<14;i++){ var a4=r()*2*Math.PI, rr4=Math.sqrt(r())*80; s+='<circle cx="'+(cx+rr4*Math.cos(a4)).toFixed(1)+'" cy="'+(cy+rr4*0.9*Math.sin(a4)).toFixed(1)+'" r="'+(0.8+r()*1.2).toFixed(1)+'" fill="rgba(255,255,255,.95)"/>'; }
+  // unreacted silver oxide
+  var specks=Math.round(Math.min(1,left/0.35)*260);
+  for (i=0;i<specks;i++){ var a5=r()*2*Math.PI, rr5=Math.sqrt(r())*84, big=r()<0.12;
+    s+='<circle cx="'+(cx+rr5*Math.cos(a5)).toFixed(1)+'" cy="'+(cy+rr5*0.9*Math.sin(a5)).toFixed(1)+'" r="'+(big?3+r()*4:0.9+r()*1.8).toFixed(1)+'" fill="'+(r()<0.5?'#1c1714':'#3a2a1f')+'"/>'; }
+  s+='<text x="390" y="290" text-anchor="end" font-size="12" fill="#cfd3d6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">top view, about 4× magnified</text>';
+  return s;
+}
+
+/* ---------- teacher ---------- */
+function renderTeacher(){
+  if ($("teacher").hidden) return;
+  var h="<p>Crucible + lid this session: <strong>"+CRUCIBLE.toFixed(3)+" g</strong>. Silver oxide is "+(FAG*100).toFixed(2)+"% silver by mass (Ag₂O, "+M_OX.toFixed(2)+" g/mol). Balance noise is ±0.001 g; a hot crucible reads about 0.005 g low for every 100 °C above room temperature.</p>";
+  h+="<table><thead><tr><th>Trial</th><th>Ag₂O used (g)</th><th>Decomposed</th><th>Spattered (g)</th><th>Moisture counted (g)</th><th>Weighed hot?</th><th>Reheatings</th><th>Expected Ag:O ratio from readings</th></tr></thead><tbody>";
+  S.trials.forEach(function(t){
+    var ox = t.w2!==null&&t.w1!==null ? t.w2-t.w1 : null, ag = t.w3!==null&&t.w1!==null ? (t.wre!==null?t.wre:t.w3)-t.w1 : null;
+    var ratio = ox!==null&&ag!==null&&ox-ag>0 ? ((ag/M_AG)/((ox-ag)/M_O)).toFixed(2) : "—";
+    h+="<tr><td>"+t.n+"</td><td>"+(t.ox?(t.ox+t.spat).toFixed(3):"—")+"</td><td>"+(t.ox?(t.F*100).toFixed(1)+"%":"—")+"</td><td>"+t.spat.toFixed(3)+"</td><td>"+(t.pre?"0":(t.w1!==null?"about 0.004":"—"))+"</td><td>"+(((t.hotAt.w1||0)>35||(t.hotAt.w3||0)>35||(t.hotAt.wre||0)>35)?"yes":"no")+"</td><td>"+t.reCount+(t.constant?" (constant)":"")+"</td><td>"+ratio+"</td></tr>";
+  });
+  $("tBody").innerHTML=h+"</tbody></table>";
+}
+function checkHash(){ $("teacher").hidden=location.hash!=="#teacher"; renderTeacher(); }
+window.addEventListener("hashchange",checkHash);
+
+/* ---------- loop ---------- */
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(0.1,(now-last)/1000); last=now; phase+=dt;
+  if (S.anim){ S.anim.t+=dt; var kk=Math.min(1,S.anim.t/S.anim.dur);
+    show(Math.round((S.anim.from+S.anim.target*kk+(kk<1?rnd(-0.004,0.004):0))*1000)/1000);
+    if (kk>=1){ var dn=S.anim.done; S.anim=null; dn(); update(); renderTeacher(); } }
+  if (S.busy){
+    var dm=Math.min(S.busy.left, dt*S.speed); tick(dm); S.busy.left-=dm;
+    if (S.busy.left<=1e-6){ var d=S.busy.done; S.busy=null; tr.burner="off"; d(); update(); renderTeacher(); }
+  } else if (S.setup) tick(dt*S.speed*0.25, true);   // things keep cooling slowly while you work
+  draw();
+  requestAnimationFrame(loop);
+}
+update(); checkHash();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
