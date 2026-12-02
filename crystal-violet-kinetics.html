@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rate Law for the Fading of Crystal Violet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFEEF3; --panel:#FFFFFF; --ink:#1B1A24; --muted:#5B596A; --line:#D0CEDB;
+  --accent:#4E2A84; --accent-ink:#FFFFFF; --accent-soft:#ECE6F5;
+  --good:#1D6F48; --good-soft:#E2F2E9; --warn:#9A4300;
+  --glass:#7B8697; --glass-fill:rgba(205,218,234,.25); --steel:#9AA3B0; --steel-dark:#4C5563;
+  --grid:#E6E4EE; --plot:#4E2A84; --label:#1B1A24;
+  color-scheme: light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14131A; --panel:#1D1C25; --ink:#E9E7F0; --muted:#A3A0B5; --line:#353345;
+    --accent:#B9A0E6; --accent-ink:#1A1226; --accent-soft:#2A2338;
+    --good:#7FD1A6; --good-soft:#18302A; --warn:#F2B27A;
+    --glass:#AAB3C2; --glass-fill:rgba(160,175,205,.10); --steel:#6F7887; --steel-dark:#3E4552;
+    --grid:#2B2938; --plot:#B9A0E6; --label:#E9E7F0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14131A; --panel:#1D1C25; --ink:#E9E7F0; --muted:#A3A0B5; --line:#353345;
+  --accent:#B9A0E6; --accent-ink:#1A1226; --accent-soft:#2A2338;
+  --good:#7FD1A6; --good-soft:#18302A; --warn:#F2B27A;
+  --glass:#AAB3C2; --glass-fill:rgba(160,175,205,.10); --steel:#6F7887; --steel-dark:#3E4552;
+  --grid:#2B2938; --plot:#B9A0E6; --label:#E9E7F0; color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;margin:0}
+header{max-width:1240px;margin:0 auto;padding:22px 20px 8px}
+header h1{font-size:clamp(1.5rem,3.2vw,2.15rem)}
+header p{margin:6px 0 0;color:var(--muted);max-width:74ch}
+.wrap{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tab{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.side{display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:1.15rem;margin-bottom:8px}
+#rig{width:100%;max-height:52vh;display:block;margin:0 auto}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 0 4px}
+@media (max-width:600px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.readout{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.readout span{display:block;color:var(--muted);font-size:.82rem}
+.readout b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.lambda{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;border:1.5px dashed var(--line);border-radius:10px}
+.lambda label{font-weight:700}
+.lambda input{width:90px;font:inherit;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lambda .note{margin:0}
+label.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.95rem;margin-bottom:10px}
+select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select:disabled{opacity:.55}
+.fixed{font-size:.92rem;color:var(--muted);margin:0 0 10px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:8px 10px;border-radius:10px;cursor:pointer}
+.step .box{flex:0 0 20px;height:20px;border-radius:6px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:.8rem}
+.step.done{border-color:var(--good);background:var(--good-soft)}
+.step.done .box{background:var(--good);border-color:var(--good);color:var(--panel)}
+.step:disabled{cursor:not-allowed;opacity:.5}
+.step.done:disabled{opacity:1}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{appearance:none;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-weight:700;padding:9px 12px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.on{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.speed{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.speed span{font-size:.92rem;color:var(--muted);margin-right:4px}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{min-height:3em;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:.95rem}
+details ol{padding-left:1.2em;margin:.5em 0}
+details li{margin:.25em 0}
+summary{cursor:pointer;font-weight:700}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:880px){.lower{grid-template-columns:1fr}}
+#chart{width:100%;display:block}
+.note{color:var(--muted);font-size:.92rem;margin:4px 0 10px}
+.tablewrap{overflow-x:auto;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right}
+th{position:sticky;top:0;background:var(--panel);font-size:.86rem;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+.trialbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.trialbar select{flex:1 1 200px}
+.stdgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.stdgrid .btn{padding:8px 4px;font-size:.92rem}
+.teacher{margin-top:18px;border:2px dashed var(--accent)}
+.teacher table th,.teacher table td{text-align:left}
+.glass{fill:var(--glass-fill);stroke:var(--glass);stroke-width:1.6}
+.lcd{fill:#0F1A12}
+.lcdtext{fill:#8EF5A6;font-family:"Atkinson Hyperlegible",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.axis{stroke:var(--muted);stroke-width:1}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axlabel{fill:var(--muted);font-size:11px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.svglabel{fill:var(--muted);font-size:11px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#manualCopy{width:100%;font:inherit;margin-bottom:10px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rate law for the fading of crystal violet</h1>
+  <p>Crystal violet (CV⁺) is a purple dye that reacts with hydroxide ion to form a colorless product: CV⁺(aq) + OH⁻(aq) → CVOH(aq). Use a spectrophotometer to find the best wavelength, build a Beer’s law calibration curve, and track the fading color to determine the rate law.</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Lab parts">
+    <button class="tab" role="tab" id="tabA" aria-selected="true" data-part="A">Part A: Absorption spectrum</button>
+    <button class="tab" role="tab" id="tabB" aria-selected="false" data-part="B">Part B: Beer’s law standards</button>
+    <button class="tab" role="tab" id="tabC" aria-selected="false" data-part="C">Part C: Reaction rate</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <svg id="rig" viewBox="0 0 560 300" role="img" aria-label="Spectrophotometer with a cuvette, and the solutions used in this part">
+        <rect x="0" y="276" width="560" height="24" fill="var(--line)" opacity=".5"/>
+        <!-- spectrophotometer -->
+        <rect x="250" y="150" width="290" height="126" rx="12" fill="var(--steel-dark)"/>
+        <rect x="262" y="162" width="160" height="58" rx="6" class="lcd"/>
+        <text id="lcdL" class="lcdtext" x="274" y="186" font-size="15">λ  --- nm</text>
+        <text id="lcdA" class="lcdtext" x="274" y="210" font-size="17">A  -.---</text>
+        <text id="lcdBlank" class="lcdtext" x="414" y="176" text-anchor="end" font-size="9">NOT BLANKED</text>
+        <rect x="446" y="168" width="78" height="20" rx="4" fill="#2C323C"/>
+        <text x="485" y="182" text-anchor="middle" font-size="10" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">CUVETTE</text>
+        <rect x="470" y="140" width="30" height="30" rx="3" fill="#20252D"/>
+        <circle cx="285" cy="248" r="8" fill="#C8CED4"/><circle cx="310" cy="248" r="8" fill="#C8CED4"/>
+        <text x="340" y="252" font-size="11" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">Spectrophotometer, path length 1.00 cm</text>
+        <!-- cuvette (sits in the holder) -->
+        <g id="cuvette">
+          <rect id="cuvFill" x="474" y="104" width="22" height="58" fill="transparent"/>
+          <rect x="473" y="92" width="24" height="72" rx="2" fill="none" stroke="var(--glass)" stroke-width="1.6"/>
+        </g>
+        <!-- solutions on the bench (contents set by part) -->
+        <g id="bench"></g>
+      </svg>
+      <div class="readouts">
+        <div class="readout"><span>Wavelength</span><b id="lOut">not set</b></div>
+        <div class="readout"><span>Absorbance</span><b id="aOut">—</b></div>
+        <div class="readout"><span>Timer</span><b id="tOut2">0 s</b></div>
+        <div class="readout"><span>Lab code</span><b id="codeOut">0000</b></div>
+      </div>
+      <div class="lambda">
+        <label for="lamIn">Measurement wavelength</label>
+        <input id="lamIn" type="number" min="380" max="720" step="1" inputmode="numeric" placeholder="nm">
+        <span>nm</span>
+        <button class="btn" id="bLam">Set wavelength</button>
+        <p class="note">In Part A, change this for each reading. For Parts B and C, set it to the λ<sub>max</sub> you found in Part A. The dashed line on the spectrum marks it.</p>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2 id="setupTitle">Part A steps</h2>
+        <div id="panelA">
+          <div class="steps">
+            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
+            <button class="step" id="sMeasA"><span class="box" aria-hidden="true"></span>Measure the 1.0 × 10⁻⁵ M crystal violet sample</button>
+          </div>
+          <div class="btnrow"><button class="btn" id="bNext25">Go to the next wavelength (+25 nm)</button></div>
+          <p class="fixed" style="margin-top:10px">Blank once with distilled water. Then measure the sample, go to the next wavelength (+25 nm), and measure again, from 400 to 700 nm. You may add extra readings near the peak.</p>
+          <p class="fixed" id="progA" style="font-weight:700;color:var(--ink)"></p>
+        </div>
+        <div id="panelB" hidden>
+          <div class="steps">
+            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
+            <button class="step" id="sPrep"><span class="box" aria-hidden="true"></span>Prepare five standards from the 2.0 × 10⁻⁵ M stock</button>
+          </div>
+          <p class="fixed" style="margin-top:10px">Each standard is made with a pipet and diluted to 10.0 mL total. Rinse the cuvette with each standard, fill it, then measure.</p>
+          <div class="stdgrid" id="stdBtns"></div>
+          <div class="btnrow"><button class="btn" id="bClearStd">Clear standard readings</button></div>
+        </div>
+        <div id="panelC" hidden>
+          <label class="field">NaOH solution
+            <select id="selNaOH"><option value="0.10" selected>0.10 M NaOH</option><option value="0.050">0.050 M NaOH</option></select>
+          </label>
+          <p class="fixed">Held constant: 10.0 mL of 2.0 × 10⁻⁵ M crystal violet, 10.0 mL of NaOH, 25 °C.</p>
+          <div class="steps">
+            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
+            <button class="step" id="sCV"><span class="box" aria-hidden="true"></span>Measure 10.0 mL of 2.0 × 10⁻⁵ M crystal violet</button>
+            <button class="step" id="sOH"><span class="box" aria-hidden="true"></span>Measure 10.0 mL of NaOH</button>
+            <button class="step" id="sMix"><span class="box" aria-hidden="true"></span>Mix, fill the cuvette, and start the timer</button>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="bStop" disabled>Stop the run</button>
+            <button class="btn primary" id="bNew" disabled>Clean up for a new run</button>
+          </div>
+          <div class="speed" role="group" aria-label="Simulation speed">
+            <span>Speed</span>
+            <button class="btn on" data-speed="1">1×</button>
+            <button class="btn" data-speed="5">5×</button>
+            <button class="btn" data-speed="20">20×</button>
+          </div>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">Start Part A: blank with distilled water, click “Go to the next wavelength” to set 400 nm, then measure the sample.</div>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>Procedure</summary>
+          <ol id="procA">
+            <li>Fill one cuvette with distilled water (the blank) and one with 1.0 × 10⁻⁵ M crystal violet (5.0 mL of stock diluted to 10.0 mL).</li>
+            <li>Insert the blank and zero the instrument. Then set the wavelength to 400 nm, insert the sample, and record its absorbance.</li>
+            <li>Repeat every 25 nm up to 700 nm.</li>
+            <li>Optional: take extra readings every 5 nm near the highest absorbance.</li>
+            <li>Choose the wavelength of maximum absorbance, λ<sub>max</sub>, and use it for Parts B and C.</li>
+          </ol>
+          <ol id="procB" hidden>
+            <li>Make five standards by diluting 1.0, 2.0, 3.0, 4.0, and 5.0 mL of 2.0 × 10⁻⁵ M stock to 10.0 mL with distilled water.</li>
+            <li>Measure the absorbance of each standard at λ<sub>max</sub>.</li>
+            <li>Record the absorbances and calculate the concentration of each standard.</li>
+          </ol>
+          <ol id="procC" hidden>
+            <li>Choose the NaOH solution for this run.</li>
+            <li>Measure 10.0 mL of 2.0 × 10⁻⁵ M crystal violet and 10.0 mL of NaOH in separate graduated cylinders.</li>
+            <li>Pour both into a beaker at the same moment and start the timer. Swirl, rinse and fill the cuvette, and place it in the spectrophotometer.</li>
+            <li>Absorbance is recorded every 10 s for up to 10 minutes. Stop early once the absorbance is below about 0.05.</li>
+            <li>Run once with 0.10 M NaOH and once with 0.050 M NaOH.</li>
+          </ol>
+          <p class="note">Use the speed buttons in Part C to fast-forward long runs. Readings are still taken at the same simulated times.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card" aria-labelledby="chartTitle">
+      <h2 id="chartTitle">Absorbance spectrum</h2>
+      <p class="note" id="chartNote"></p>
+      <svg id="chart" viewBox="0 0 440 270" aria-label="Graph of the current data"></svg>
+    </section>
+    <section class="card" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">Data table</h2>
+      <div class="trialbar">
+        <select id="selRun" aria-label="Choose which run to show" hidden><option value="cur">Current run</option></select>
+        <button class="btn" id="bCopy">Copy this table</button>
+        <button class="btn" id="bCopyAll" hidden>Copy all runs</button>
+        <button class="btn" id="bDel" hidden disabled>Delete this run</button>
+      </div>
+      <p class="note" id="dataInfo"></p>
+      <textarea id="manualCopy" hidden readonly rows="6" aria-label="Data to copy"></textarea>
+      <div class="tablewrap">
+        <table><thead id="dataHead"></thead><tbody id="dataBody"></tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card teacher" id="teacher" hidden aria-labelledby="tTitle">
+    <h2 id="tTitle">Teacher key</h2>
+    <p class="note">Shown only when the page address ends in #teacher. Each lab code sets a hidden rate constant.</p>
+    <div id="tOut"></div>
+    <p style="margin-top:12px"><label>Look up a lab code: <input id="tCode" inputmode="numeric" maxlength="4" style="width:90px;font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></label> <button class="btn" id="tGo">Show key</button></p>
+    <div id="tLook"></div>
+    <p style="margin-top:12px"><label>Assign this session a code: <input id="tSet" inputmode="numeric" maxlength="4" style="width:90px;font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></label> <button class="btn" id="tSetGo">Use code</button></p>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var STOCK = 2.0e-5;               // M crystal violet stock
+var BLANK_OFFSET = 0.050;         // absorbance error if the instrument was never blanked
+var STD_ML = [1.0,2.0,3.0,4.0,5.0];
+var LOG_DT = 10, LOG_END = 600;
+
+var $ = function(id){return document.getElementById(id);};
+function say(t){$("status").textContent=t;}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function gauss(){ var u=1-Math.random(), v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function kFor(code){ var r=mulberry32((code*2654435761)>>>0); r(); return Math.round((0.17+r()*0.06)*1000)/1000; } // M^-1 s^-1
+
+// molar absorptivity (M^-1 cm^-1): main band near 590 nm with a shoulder near 545 nm
+function eps(l){ return 87000/1.0472*(Math.exp(-Math.pow((l-590)/32,2)) + 0.45*Math.exp(-Math.pow((l-545)/30,2))); }
+function absorb(conc, l, noisy){
+  var a = eps(l)*conc*1.00 + (S.blankL!==null ? 0 : BLANK_OFFSET);
+  if (noisy) a += 0.0015*gauss();
+  return Math.round(a*1000)/1000;
+}
+
+var S = {
+  code: 1000+Math.floor(Math.random()*9000), k:0, part:"A", lambda:null, blankL:null, speed:1,
+  spec:{filled:false, scanned:false, data:[]},
+  std:{prepared:false, A:[null,null,null,null,null], inCuv:null},
+  runs:[], nextId:0, cur:null, view:"cur", cuvConc:0
+};
+S.k = kFor(S.code);
+
+function newRun(){
+  S.cur = {naoh: parseFloat($("selNaOH").value), cv:false, oh:false, started:false, running:false, done:false, t:0, log:[], nextLog:0, lambda:null, blanked:false, id:null};
+}
+newRun();
+
+/* ---------- helpers ---------- */
+function setStep(el, done, enabled){
+  el.classList.toggle("done",!!done); el.disabled = !enabled || !!done;
+  el.querySelector(".box").textContent = done ? "✓" : "";
+}
+function needLambda(){ if (S.lambda===null){ say("Set the measurement wavelength first. Use the λmax you found in Part A."); return true; } return false; }
+function runConc(r){ return 1.0e-5*Math.exp(-S.k*(r.naoh/2)*r.t); }
+
+/* ---------- Part A ---------- */
+function isBlank(){ return S.blankL!==null; }   // one blank covers every wavelength (like a scanning spectrophotometer's calibration)
+function blank(){
+  S.blankL = S.lambda===null ? 0 : S.lambda; S.cuvConc=0; S.spec.filled=false;
+  say("Blanked. Distilled water now reads 0.000 at every wavelength. You only need to blank once.");
+  update(); render();
+}
+var REQ = [400,425,450,475,500,525,550,575,600,625,650,675,700];
+function measureA(){
+  if (needLambda()) return;
+  var a = absorb(1.0e-5, S.lambda, true);
+  S.spec.data = S.spec.data.filter(function(p){ return p.l!==S.lambda; });
+  S.spec.data.push({l:S.lambda, a:a, ok:isBlank()});
+  S.spec.data.sort(function(x,y){ return x.l-y.l; });
+  S.spec.filled = true; S.cuvConc = 1.0e-5;
+  var n = REQ.filter(function(l){ return S.spec.data.some(function(p){return p.l===l;}); }).length;
+  say(isBlank() ? "A = "+a.toFixed(3)+" at "+S.lambda+" nm. "+(n<REQ.length ? "Go to the next wavelength and measure again." : "All required wavelengths are measured. Choose λmax from your data.")
+               : "A = "+a.toFixed(3)+" at "+S.lambda+" nm, but the instrument was never blanked, so this reading includes the absorbance of the cuvette and water. Blank with distilled water and measure again.");
+  update(); render();
+}
+
+/* ---------- Part B ---------- */
+function prep(){ S.std.prepared = true; say("Five standards prepared. Measure each one."); update(); }
+function measureStd(i){
+  if (needLambda()) return;
+  S.std.A[i] = absorb(STOCK*STD_ML[i]/10.0, S.lambda, true);
+  S.cuvConc = STOCK*STD_ML[i]/10.0; S.std.inCuv=i;
+  say("Standard "+(i+1)+" reads A = "+S.std.A[i].toFixed(3)+" at "+S.lambda+" nm.");
+  update(); render();
+}
+
+/* ---------- Part C ---------- */
+function startRun(){
+  var r=S.cur; if (!r.cv || !r.oh || r.started) return;
+  if (needLambda()) return;
+  r.started=true; r.running=true; r.t=0; r.lambda=S.lambda; r.blanked=isBlank();
+  logPoint(r);
+  say("Timer started. Watch the purple color fade as crystal violet reacts with OH⁻.");
+  update(); render();
+}
+function logPoint(r){
+  var t = r.nextLog*LOG_DT;
+  var c = 1.0e-5*Math.exp(-S.k*(r.naoh/2)*t);
+  var a = eps(r.lambda)*c + (r.blanked?0:BLANK_OFFSET) + 0.0015*gauss();
+  r.log.push({t:t, a:Math.round(a*1000)/1000});
+  r.nextLog++;
+}
+function stopRun(){ var r=S.cur; if(!r.running) return; r.running=false; r.done=true; saveRun(r); say("Run saved as Run "+r.id+". Copy its data, then clean up for the next run."); update(); }
+function saveRun(r){
+  S.nextId++; r.id=S.nextId; S.runs.push(r);
+  var o=document.createElement("option"); o.value=String(r.id); o.textContent="Run "+r.id+": "+describeRun(r); $("selRun").appendChild(o);
+  renderTeacher();
+}
+function describeRun(r){ return r.naoh.toFixed(r.naoh<0.1?3:2)+" M NaOH, "+r.lambda+" nm"; }
+function cleanUp(){ newRun(); S.view="cur"; $("selRun").value="cur"; $("bDel").disabled=true; say("Clean cuvette and glassware. Choose the NaOH solution for the next run."); update(); render(); }
+
+/* ---------- UI ---------- */
+function update(){
+  var P=S.part;
+  ["A","B","C"].forEach(function(p){ $("panel"+p).hidden = P!==p; $("proc"+p).hidden = P!==p; $("tab"+p).setAttribute("aria-selected", P===p); });
+  $("setupTitle").textContent = {A:"Part A steps", B:"Part B steps", C:"Part C steps"}[P];
+  document.querySelectorAll("[data-blank]").forEach(function(b){ setStep(b, isBlank(), !(S.cur.running)); });
+  var measuredHere = S.lambda!==null && S.spec.data.some(function(p){ return p.l===S.lambda && p.ok; });
+  setStep($("sMeasA"), measuredHere, S.lambda!==null);
+  var nReq = REQ.filter(function(l){ return S.spec.data.some(function(p){return p.l===l;}); }).length;
+  $("progA").textContent = "Measured "+nReq+" of "+REQ.length+" required wavelengths"+(S.spec.data.length>nReq ? " (plus "+(S.spec.data.length-nReq)+" extra)" : "")+".";
+  setStep($("sPrep"), S.std.prepared, true);
+  var g="", i;
+  for (i=0;i<5;i++) g += '<button class="btn" data-std="'+i+'"'+(S.std.prepared?"":" disabled")+'>Std '+(i+1)+(S.std.A[i]!==null?" ✓":"")+'</button>';
+  $("stdBtns").innerHTML = g;
+  $("stdBtns").querySelectorAll("[data-std]").forEach(function(b){ b.onclick=function(){ measureStd(parseInt(b.getAttribute("data-std"),10)); }; });
+  var r=S.cur;
+  $("selNaOH").disabled = r.oh || r.started;
+  setStep($("sCV"), r.cv, !r.started);
+  setStep($("sOH"), r.oh, !r.started);
+  setStep($("sMix"), r.started, r.cv && r.oh);
+  $("bStop").disabled = !r.running; $("bNew").disabled = !r.done;
+  $("lOut").textContent = S.lambda===null ? "not set" : S.lambda+" nm";
+  var C = P==="C";
+  $("selRun").hidden = !C; $("bCopyAll").hidden = !C; $("bDel").hidden = !C;
+  $("codeOut").textContent = S.code;
+}
+function cvColor(conc){
+  var a = eps(590)*conc; var t = 1-Math.pow(10,-a);
+  return "rgba(98,40,160,"+Math.min(0.95,0.06+t*1.05).toFixed(3)+")";
+}
+function renderRig(){
+  var P=S.part, conc=0, bench="";
+  if (P==="A"){ conc = S.cuvConc; }
+  if (P==="B"){ conc = S.cuvConc;
+    if (S.std.prepared){
+      bench += '<rect x="22" y="236" width="196" height="10" rx="3" fill="var(--steel)"/>';
+      for (var i=0;i<5;i++){ var x=34+i*38, c=STOCK*STD_ML[i]/10;
+        bench += '<rect x="'+x+'" y="166" width="20" height="70" rx="9" fill="none" stroke="var(--glass)" stroke-width="1.5"/>';
+        bench += '<rect x="'+(x+1.5)+'" y="190" width="17" height="44" rx="8" fill="'+cvColor(c)+'"/>';
+        bench += '<text class="svglabel" x="'+(x+10)+'" y="262" text-anchor="middle">'+(i+1)+'</text>'; }
+      bench += '<text class="svglabel" x="120" y="156" text-anchor="middle">Standards 1–5</text>';
+    }
+  }
+  if (P==="C"){
+    var r = currentView(); if (!r || !r.started) r = S.cur;
+    conc = r.started ? runConc(r) : 0;
+    var show = S.cur;
+    if (!show.started){
+      bench += cyl(40, show.cv ? cvColor(2.0e-5) : null, "CV", show.cv);
+      bench += cyl(110, show.oh ? "rgba(220,235,245,.6)" : null, "NaOH", show.oh);
+    } else {
+      bench += '<path d="M60 186 L60 254 Q60 262 68 262 L152 262 Q160 262 160 254 L160 186" class="glass"/>';
+      bench += '<rect x="62" y="'+(262-36)+'" width="96" height="34" rx="6" fill="'+cvColor(runConc(show))+'"/>';
+      bench += '<text class="svglabel" x="110" y="176" text-anchor="middle">Reaction mixture</text>';
+    }
+  }
+  $("bench").innerHTML = bench;
+  var inCuv = (P==="A" && S.spec.filled) || (P==="B" && S.std.inCuv!==null) || (P==="C" && (currentView()||S.cur).started);
+  $("cuvFill").setAttribute("fill", inCuv ? cvColor(conc) : (isBlank() ? "rgba(220,235,245,.5)" : "transparent"));
+  // display
+  var a = null;
+  if (S.lambda!==null){
+    if (P==="C"){ var rv=currentView(); if (rv && rv.started && rv.log.length) a = rv.log[rv.log.length-1].a; else if (!S.cur.started) a = isBlank()?0:BLANK_OFFSET; }
+    else if (P==="B" && S.std.inCuv!==null) a = S.std.A[S.std.inCuv];
+    else a = absorb(inCuv?conc:0, S.lambda, false);
+  }
+  $("lcdL").textContent = "λ  "+(S.lambda===null?"---":S.lambda)+" nm";
+  $("lcdA").textContent = "A  "+(a===null?"-.---":a.toFixed(3));
+  var lb=$("lcdBlank"); lb.textContent = isBlank() ? "BLANKED" : "NOT BLANKED"; lb.setAttribute("fill", isBlank() ? "#8EF5A6" : "#FFB36B");
+  $("aOut").textContent = a===null ? "—" : a.toFixed(3);
+  var rr = P==="C" ? (currentView()||S.cur) : null;
+  $("tOut2").textContent = rr && rr.started ? Math.floor(rr.t)+" s" : "0 s";
+}
+function cyl(x, fill, label, done){
+  var s='<path d="M'+x+' 150 L'+x+' 256 L'+(x+40)+' 256 L'+(x+40)+' 150" class="glass"/><rect x="'+(x-6)+'" y="256" width="52" height="8" rx="2" fill="var(--steel)"/>';
+  if (fill) s+='<rect x="'+(x+1.5)+'" y="196" width="37" height="59" fill="'+fill+'"/>';
+  s+='<text class="svglabel" x="'+(x+20)+'" y="140" text-anchor="middle">'+label+(done?" 10.0 mL":"")+'</text>';
+  return s;
+}
+function currentView(){
+  if (S.view==="cur") return S.cur;
+  var id=parseInt(S.view,10); for (var i=0;i<S.runs.length;i++) if (S.runs[i].id===id) return S.runs[i];
+  return S.cur;
+}
+
+/* ---------- chart & table ---------- */
+function chart(opts){
+  var X0=58,X1=428,Y0=18,Y1=214, s="";
+  var xr=opts.x, yr=opts.y;
+  function X(v){return X0+(v-xr[0])/(xr[1]-xr[0])*(X1-X0);} function Y(v){return Y1-(v-yr[0])/(yr[1]-yr[0])*(Y1-Y0);}
+  opts.xt.forEach(function(v){ s+='<line class="gridline" x1="'+X(v)+'" x2="'+X(v)+'" y1="'+Y0+'" y2="'+Y1+'"/><text class="axlabel" x="'+X(v)+'" y="'+(Y1+15)+'" text-anchor="middle">'+v+'</text>'; });
+  opts.yt.forEach(function(v){ s+='<line class="gridline" x1="'+X0+'" x2="'+X1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="axlabel" x="'+(X0-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v.toFixed(opts.yd)+'</text>'; });
+  s+='<line class="axis" x1="'+X0+'" x2="'+X1+'" y1="'+Y1+'" y2="'+Y1+'"/><line class="axis" x1="'+X0+'" x2="'+X0+'" y1="'+Y0+'" y2="'+Y1+'"/>';
+  s+='<text class="axlabel" x="'+((X0+X1)/2)+'" y="'+(Y1+34)+'" text-anchor="middle">'+opts.xl+'</text>';
+  s+='<text class="axlabel" transform="translate(14 '+((Y0+Y1)/2)+') rotate(-90)" text-anchor="middle">'+opts.yl+'</text>';
+  if (opts.line && opts.line.length) s+='<polyline fill="none" stroke="var(--plot)" stroke-width="2" points="'+opts.line.map(function(p){return X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1);}).join(" ")+'"/>';
+  (opts.pts||[]).forEach(function(p){ s+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="3" fill="var(--plot)"/>'; });
+  if (opts.vline!=null) { var vx=X(opts.vline), far=vx>X1-110; s+='<line x1="'+vx+'" x2="'+vx+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--warn)" stroke-dasharray="4 3"/><text class="axlabel" x="'+(far?vx-4:vx+4)+'" y="'+(Y0+10)+'" text-anchor="'+(far?'end':'start')+'">measuring at '+opts.vline+' nm</text>'; }
+  $("chart").innerHTML = s;
+}
+function setTable(head, rows){
+  $("dataHead").innerHTML = "<tr>"+head.map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr>";
+  $("dataBody").innerHTML = rows.map(function(r){ return "<tr>"+r.map(function(c){return "<td>"+c+"</td>";}).join("")+"</tr>"; }).join("");
+}
+function render(){
+  var P=S.part;
+  if (P==="A"){
+    $("chartTitle").textContent="Absorbance spectrum"; $("dataTitle").textContent="Spectrum data";
+    var has = S.spec.data.length>0;
+    $("chartNote").textContent = has ? "1.0 × 10⁻⁵ M crystal violet, 1.00 cm cuvette. Points are your readings." : "Set a wavelength, blank, and measure to start plotting.";
+    var top = has ? Math.max(1.0, Math.ceil((Math.max.apply(null,S.spec.data.map(function(p){return p.a;}))+0.05)*10)/10) : 1.0;
+    var pts = S.spec.data.map(function(p){return [p.l,p.a];});
+    chart({x:[380,720], y:[0,top], xt:[400,450,500,550,600,650,700], yt:[0,top/4,top/2,3*top/4,top], yd:2, xl:"Wavelength (nm)", yl:"Absorbance",
+      line: pts, pts: pts, vline:S.lambda});
+    setTable(["Wavelength (nm)","Absorbance"], S.spec.data.map(function(p){return [p.l, p.a.toFixed(3)+(p.ok?"":" (not blanked)")];}));
+    $("dataInfo").textContent = has ? "Your readings, in order of wavelength. Remeasuring a wavelength replaces its reading." : "No readings yet.";
+  }
+  if (P==="B"){
+    $("chartTitle").textContent="Absorbance of the standards"; $("dataTitle").textContent="Standards";
+    $("chartNote").textContent = "Absorbance at "+(S.lambda===null?"the set wavelength":S.lambda+" nm")+" vs. volume of stock used.";
+    var pts=[]; S.std.A.forEach(function(a,i){ if(a!==null) pts.push([STD_ML[i],a]); });
+    chart({x:[0,6], y:[0,1.2], xt:[0,1,2,3,4,5,6], yt:[0,0.3,0.6,0.9,1.2], yd:1, xl:"Volume of 2.0 × 10⁻⁵ M stock in 10.0 mL (mL)", yl:"Absorbance", pts:pts});
+    setTable(["Standard","Stock (mL)","Water (mL)","Absorbance"], STD_ML.map(function(v,i){ return [i+1, v.toFixed(1), (10-v).toFixed(1), S.std.A[i]===null?"—":S.std.A[i].toFixed(3)]; }));
+    $("dataInfo").textContent = "Wavelength: "+(S.lambda===null?"not set":S.lambda+" nm")+". Total volume of each standard: 10.0 mL.";
+  }
+  if (P==="C"){
+    var r=currentView();
+    $("chartTitle").textContent="Absorbance vs. time"; $("dataTitle").textContent="Reaction data";
+    $("chartNote").textContent = r && r.started ? describeRun(r)+"." : "Start a run to see the absorbance fall.";
+    chart({x:[0,600], y:[0,1.0], xt:[0,100,200,300,400,500,600], yt:[0,0.25,0.5,0.75,1.0], yd:2, xl:"Time (s)", yl:"Absorbance",
+      line: r&&r.started ? r.log.map(function(p){return [p.t,p.a];}) : [], pts: r&&r.started ? r.log.map(function(p){return [p.t,p.a];}) : []});
+    setTable(["Time (s)","Absorbance"], r&&r.started ? r.log.map(function(p){return [p.t,p.a.toFixed(3)];}) : []);
+    $("dataInfo").textContent = r && r.started ? "After mixing: [crystal violet] = 1.0 × 10⁻⁵ M at t = 0, [OH⁻] = "+(r.naoh/2).toFixed(r.naoh<0.1?3:3)+" M." : "No run selected.";
+  }
+}
+
+/* ---------- copy ---------- */
+function tableText(){
+  var P=S.part, lines=[];
+  if (P==="A"){ lines.push("Absorbance of 1.0 x 10^-5 M crystal violet at each wavelength"); lines.push("Wavelength (nm)\tAbsorbance"); S.spec.data.forEach(function(p){lines.push(p.l+"\t"+p.a.toFixed(3));}); }
+  if (P==="B"){ lines.push("Beer's law standards at "+S.lambda+" nm (each diluted to 10.0 mL)"); lines.push("Standard\tStock (mL)\tWater (mL)\tAbsorbance"); STD_ML.forEach(function(v,i){lines.push((i+1)+"\t"+v.toFixed(1)+"\t"+(10-v).toFixed(1)+"\t"+(S.std.A[i]===null?"":S.std.A[i].toFixed(3)));}); }
+  if (P==="C"){ var r=currentView(); return runText(r); }
+  return lines.join("\n");
+}
+function runText(r){ var lines=["Run "+(r.id||"in progress")+": "+describeRun(r), "Time (s)\tAbsorbance"]; r.log.forEach(function(p){lines.push(p.t+"\t"+p.a.toFixed(3));}); return lines.join("\n"); }
+function textToHTML(text){
+  return text.split("\n\n").map(function(block){
+    var lines=block.split("\n"), h="<p><b>"+lines[0]+"</b></p><table border=\"1\" cellpadding=\"4\" style=\"border-collapse:collapse\">";
+    lines.slice(1).forEach(function(l,i){ var tag=i===0?"th":"td"; h+="<tr>"+l.split("\t").map(function(c){return "<"+tag+">"+c+"</"+tag+">";}).join("")+"</tr>"; });
+    return h+"</table>";
+  }).join("<p></p>");
+}
+function showManual(text){ var ta=$("manualCopy"); ta.hidden=false; ta.value=text; ta.focus(); ta.select(); say("This browser blocked automatic copying. The data is selected in the box above the table; press Ctrl+C (⌘C on a Mac)."); }
+function copy(text){
+  var ok=false;
+  try{
+    var box=document.createElement("div");
+    box.style.cssText="position:fixed;left:-9999px;top:0;color:#000;background:#fff;font-family:Calibri,Arial,sans-serif;font-size:11pt;";
+    box.innerHTML=textToHTML(text); document.body.appendChild(box);
+    var range=document.createRange(); range.selectNodeContents(box); var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    ok=document.execCommand("copy"); sel.removeAllRanges(); document.body.removeChild(box);
+  }catch(e){ ok=false; }
+  if (ok){ $("manualCopy").hidden=true; say("Copied as a table. Paste it into Word, Google Docs, Excel, or Google Sheets."); return; }
+  try{ navigator.clipboard.writeText(text).then(function(){say("Copied. Paste it into a spreadsheet or document.");},function(){showManual(text);}); }catch(e){ showManual(text); }
+}
+
+/* ---------- teacher ---------- */
+function keyHTML(code){
+  var k=kFor(code), h='<table><tbody>';
+  h+='<tr><th>Lab code</th><td>'+code+'</td></tr>';
+  h+='<tr><th>Rate law</th><td>rate = k[CV⁺][OH⁻] (first order in each, second order overall)</td></tr>';
+  h+='<tr><th>k</th><td>'+k.toFixed(3)+' M⁻¹ s⁻¹</td></tr>';
+  [0.10,0.050].forEach(function(n){ var oh=n/2, r0=k*1.0e-5*oh, r10=1.0e-5*(1-Math.exp(-k*oh*10))/10; h+='<tr><th>Run with '+n.toFixed(n<0.1?3:2)+' M NaOH ([OH⁻] = '+oh.toFixed(3)+' M)</th><td>true initial rate '+r0.toExponential(2)+' M/s; rate from the 0–10 s interval ≈ '+r10.toExponential(2)+' M/s; k from that interval ≈ '+(r10/(1.0e-5*oh)).toFixed(3)+' M⁻¹ s⁻¹</td></tr>'; });
+  h+='<tr><th>Note</th><td>The 0–10 s rate runs a few percent below the true initial rate because the rate falls during the interval, so student k values come out slightly low.</td></tr>';
+  h+='<tr><th>λmax</th><td>about 587–590 nm</td></tr>';
+  h+='<tr><th>Molar absorptivity at 590 nm</th><td>'+Math.round(eps(590))+' M⁻¹ cm⁻¹ (Beer’s law slope with b = 1.00 cm)</td></tr>';
+  return h+'</tbody></table>';
+}
+function renderTeacher(){
+  if ($("teacher").hidden) return;
+  var h = keyHTML(S.code);
+  if (S.lambda!==null) h += '<p class="note">At the set wavelength ('+S.lambda+' nm), ε = '+Math.round(eps(S.lambda))+' M⁻¹ cm⁻¹. Absorbance noise is about ±0.0015. Skipping the blank adds '+BLANK_OFFSET.toFixed(3)+' to every reading.</p>';
+  if (S.runs.length){ h+='<ul>'; S.runs.forEach(function(r){ h+='<li>Run '+r.id+': '+describeRun(r)+(r.blanked?'':' (not blanked)')+'</li>'; }); h+='</ul>'; }
+  $("tOut").innerHTML = h;
+}
+function checkHash(){ $("teacher").hidden = location.hash!=="#teacher"; renderTeacher(); }
+
+/* ---------- events ---------- */
+["tabA","tabB","tabC"].forEach(function(id){ $(id).onclick=function(){
+  if (S.cur.running && S.part==="C"){ say("Stop the current run before switching parts."); return; }
+  S.part=this.getAttribute("data-part");
+  S.cuvConc = S.part==="A" && S.spec.filled ? 1.0e-5 : (S.part==="B" && S.std.inCuv!==null ? STOCK*STD_ML[S.std.inCuv]/10 : 0);
+  $("manualCopy").hidden=true;
+  say({A:"Part A: find the wavelength crystal violet absorbs most strongly.", B:"Part B: measure the absorbance of five standards to build a calibration curve.", C:"Part C: mix crystal violet with NaOH and record the absorbance as the color fades."}[S.part]);
+  update(); render();
+}; });
+document.querySelectorAll("[data-blank]").forEach(function(b){ b.onclick=blank; });
+$("sMeasA").onclick=measureA; $("sPrep").onclick=prep;
+$("bNext25").onclick=function(){
+  if (S.cur.running) return;
+  var v = S.lambda===null ? 400 : Math.min(700, (S.lambda<400 ? 400 : Math.floor((S.lambda-400)/25)*25+425));
+  if (S.lambda!==null && S.lambda>=700) v=700;
+  $("lamIn").value=v; S.lambda=v;
+  say("Wavelength set to "+v+" nm. Measure the sample.");
+  update(); render(); renderTeacher();
+};
+$("bClearStd").onclick=function(){ S.std.A=[null,null,null,null,null]; S.std.inCuv=null; S.cuvConc=0; say("Standard readings cleared. Measure them again."); update(); render(); };
+$("bLam").onclick=function(){
+  var v=parseInt($("lamIn").value,10);
+  if (!(v>=380 && v<=720)){ say("Enter a wavelength from 380 to 720 nm."); return; }
+  if (S.cur.running){ say("You can’t change the wavelength during a run."); return; }
+  var changed = S.lambda!==null && S.lambda!==v && S.std.A.some(function(a){return a!==null;});
+  S.lambda=v; say("Measurement wavelength set to "+v+" nm."+(changed?" Your standard readings were taken at a different wavelength, so clear and remeasure them.":""));
+  update(); render(); renderTeacher();
+};
+$("selNaOH").onchange=function(){ if(!S.cur.oh) S.cur.naoh=parseFloat(this.value); };
+$("sCV").onclick=function(){ S.cur.cv=true; say("10.0 mL of 2.0 × 10⁻⁵ M crystal violet measured."); update(); };
+$("sOH").onclick=function(){ S.cur.naoh=parseFloat($("selNaOH").value); S.cur.oh=true; say("10.0 mL of "+$("selNaOH").value+" M NaOH measured."); update(); };
+$("sMix").onclick=startRun; $("bStop").onclick=stopRun; $("bNew").onclick=cleanUp;
+document.querySelectorAll("[data-speed]").forEach(function(b){ b.onclick=function(){ S.speed=parseInt(b.getAttribute("data-speed"),10); document.querySelectorAll("[data-speed]").forEach(function(o){o.classList.toggle("on",o===b);}); }; });
+$("selRun").onchange=function(){ S.view=this.value; $("bDel").disabled=(this.value==="cur"); disarmDel(); render(); };
+$("bCopy").onclick=function(){
+  if (S.part==="A" && !S.spec.data.length){ say("Take some readings first."); return; }
+  if (S.part==="C"){ var r=currentView(); if(!r||!r.started){ say("There’s no run data to copy yet."); return; } }
+  copy(tableText());
+};
+$("bCopyAll").onclick=function(){ if(!S.runs.length){ say("Save at least one run first."); return; } copy(S.runs.map(runText).join("\n\n")); };
+var delArmed=false, delTimer=0;
+function disarmDel(){ clearTimeout(delTimer); delArmed=false; $("bDel").textContent="Delete this run"; }
+$("bDel").onclick=function(){
+  if (S.view==="cur") return;
+  if (!delArmed){ delArmed=true; this.textContent="Click again to delete"; clearTimeout(delTimer); delTimer=setTimeout(disarmDel,3000); return; }
+  disarmDel();
+  var id=parseInt(S.view,10), gone=null;
+  S.runs=S.runs.filter(function(r){ if(r.id===id){gone=r;return false;} return true; });
+  var o=$("selRun").querySelector('option[value="'+id+'"]'); if(o) o.remove();
+  if (gone===S.cur) cleanUp(); else { S.view="cur"; $("selRun").value="cur"; this.disabled=true; render(); }
+  say("Run "+id+" was deleted. The remaining runs keep their numbers."); renderTeacher();
+};
+$("tGo").onclick=function(){ var c=parseInt($("tCode").value,10); if(c>=1000&&c<=9999) $("tLook").innerHTML=keyHTML(c); };
+$("tSetGo").onclick=function(){ var c=parseInt($("tSet").value,10); if(!(c>=1000&&c<=9999)) return; S.code=c; S.k=kFor(c); say("This session now uses lab code "+c+". Runs from before the change used the old code."); update(); renderTeacher(); };
+window.addEventListener("hashchange", checkHash);
+
+/* ---------- loop ---------- */
+var last=performance.now(), lastLen=-1;
+function loop(now){
+  var dt=Math.min(0.1,(now-last)/1000); last=now;
+  var r=S.cur;
+  if (r.running){
+    r.t += dt*S.speed;
+    var added=false;
+    while (r.nextLog*LOG_DT <= Math.min(r.t, LOG_END)){ logPoint(r); added=true; }
+    if (r.t >= LOG_END){ r.t=LOG_END; r.running=false; r.done=true; saveRun(r); say("10 minutes are up. The run was saved as Run "+r.id+". Copy its data, then clean up for the next run."); update(); }
+    if (added && S.part==="C") render();
+  }
+  renderRig();
+  requestAnimationFrame(loop);
+}
+update(); render(); checkHash();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
