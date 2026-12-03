@@ -92,6 +92,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:right}
 th{position:sticky;top:0;background:var(--panel);font-size:.86rem;color:var(--muted)}
 th:first-child,td:first-child{text-align:left}
+tr.newrow td{background:var(--accent-soft);font-weight:700}
 .trialbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .trialbar select{flex:1 1 200px}
 .stdgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -131,12 +132,15 @@ th:first-child,td:first-child{text-align:left}
         <rect x="262" y="162" width="160" height="58" rx="6" class="lcd"/>
         <text id="lcdL" class="lcdtext" x="274" y="186" font-size="15">λ  --- nm</text>
         <text id="lcdA" class="lcdtext" x="274" y="210" font-size="17">A  -.---</text>
-        <text id="lcdBlank" class="lcdtext" x="414" y="176" text-anchor="end" font-size="9">NOT BLANKED</text>
+        <text id="lcdBlank" class="lcdtext" x="414" y="176" text-anchor="end" font-size="9">NOT ZEROED</text>
         <rect x="446" y="168" width="78" height="20" rx="4" fill="#2C323C"/>
         <text x="485" y="182" text-anchor="middle" font-size="10" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">CUVETTE</text>
         <rect x="470" y="140" width="30" height="30" rx="3" fill="#20252D"/>
-        <circle cx="285" cy="248" r="8" fill="#C8CED4"/><circle cx="310" cy="248" r="8" fill="#C8CED4"/>
-        <text x="340" y="252" font-size="11" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">Spectrophotometer, path length 1.00 cm</text>
+        <g id="zeroKey" role="button" tabindex="0" aria-label="Zero button on the spectrophotometer" style="cursor:pointer">
+          <rect id="zeroKeyBg" x="262" y="234" width="64" height="28" rx="6" fill="#C8CED4"/>
+          <text x="294" y="253" text-anchor="middle" font-size="12" font-weight="700" fill="#20252D" font-family="Atkinson Hyperlegible,system-ui,sans-serif">ZERO</text>
+        </g>
+        <text x="340" y="246" font-size="11" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">Spectrophotometer</text><text x="340" y="261" font-size="11" fill="#C8CED6" font-family="Atkinson Hyperlegible,system-ui,sans-serif">path length 1.00 cm</text>
         <!-- cuvette (sits in the holder) -->
         <g id="cuvette">
           <rect id="cuvFill" x="474" y="104" width="22" height="58" fill="transparent"/>
@@ -156,7 +160,7 @@ th:first-child,td:first-child{text-align:left}
         <input id="lamIn" type="number" min="380" max="720" step="1" inputmode="numeric" placeholder="nm">
         <span>nm</span>
         <button class="btn" id="bLam">Set wavelength</button>
-        <p class="note">In Part A, change this for each reading. For Parts B and C, set it to the λ<sub>max</sub> you found in Part A. The dashed line on the spectrum marks it.</p>
+        <p class="note">Type a wavelength and press Enter or Set wavelength. In Part A, change this for each reading. For Parts B and C, set it to the λ<sub>max</sub> you found in Part A. The dashed line on the spectrum marks it.</p>
       </div>
     </div>
 
@@ -165,16 +169,18 @@ th:first-child,td:first-child{text-align:left}
         <h2 id="setupTitle">Part A steps</h2>
         <div id="panelA">
           <div class="steps">
-            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
-            <button class="step" id="sMeasA"><span class="box" aria-hidden="true"></span>Measure the 1.0 × 10⁻⁵ M crystal violet sample</button>
+            <button class="step" data-insblank><span class="box" aria-hidden="true"></span>Insert the blank cuvette (distilled water)</button>
+            <button class="step" data-zero><span class="box" aria-hidden="true"></span>Press ZERO on the spectrophotometer</button>
+            <button class="step" id="sMeasA"><span class="box" aria-hidden="true"></span>Insert the 1.0 × 10⁻⁵ M crystal violet sample and measure</button>
           </div>
           <div class="btnrow"><button class="btn" id="bNext25">Go to the next wavelength (+25 nm)</button></div>
-          <p class="fixed" style="margin-top:10px">Blank once with distilled water. Then measure the sample, go to the next wavelength (+25 nm), and measure again, from 400 to 700 nm. You may add extra readings near the peak.</p>
+          <p class="fixed" style="margin-top:10px">Insert the blank and press ZERO once. Then go to 400 nm, measure the sample, go to the next wavelength (+25 nm), and measure again, up to 700 nm. You may add extra readings near the peak.</p>
           <p class="fixed" id="progA" style="font-weight:700;color:var(--ink)"></p>
         </div>
         <div id="panelB" hidden>
           <div class="steps">
-            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
+            <button class="step" data-insblank><span class="box" aria-hidden="true"></span>Insert the blank cuvette (distilled water)</button>
+            <button class="step" data-zero><span class="box" aria-hidden="true"></span>Press ZERO on the spectrophotometer</button>
             <button class="step" id="sPrep"><span class="box" aria-hidden="true"></span>Prepare five standards from the 2.0 × 10⁻⁵ M stock</button>
           </div>
           <p class="fixed" style="margin-top:10px">Each standard is made with a pipet and diluted to 10.0 mL total. Rinse the cuvette with each standard, fill it, then measure.</p>
@@ -187,7 +193,8 @@ th:first-child,td:first-child{text-align:left}
           </label>
           <p class="fixed">Held constant: 10.0 mL of 2.0 × 10⁻⁵ M crystal violet, 10.0 mL of NaOH, 25 °C.</p>
           <div class="steps">
-            <button class="step" data-blank><span class="box" aria-hidden="true"></span>Blank the spectrophotometer with distilled water</button>
+            <button class="step" data-insblank><span class="box" aria-hidden="true"></span>Insert the blank cuvette (distilled water)</button>
+            <button class="step" data-zero><span class="box" aria-hidden="true"></span>Press ZERO on the spectrophotometer</button>
             <button class="step" id="sCV"><span class="box" aria-hidden="true"></span>Measure 10.0 mL of 2.0 × 10⁻⁵ M crystal violet</button>
             <button class="step" id="sOH"><span class="box" aria-hidden="true"></span>Measure 10.0 mL of NaOH</button>
             <button class="step" id="sMix"><span class="box" aria-hidden="true"></span>Mix, fill the cuvette, and start the timer</button>
@@ -203,7 +210,7 @@ th:first-child,td:first-child{text-align:left}
             <button class="btn" data-speed="20">20×</button>
           </div>
         </div>
-        <div class="status" id="status" role="status" aria-live="polite">Start Part A: blank with distilled water, click “Go to the next wavelength” to set 400 nm, then measure the sample.</div>
+        <div class="status" id="status" role="status" aria-live="polite">Start Part A: insert the blank cuvette and press ZERO. Then click “Go to the next wavelength” to set 400 nm and measure the sample.</div>
       </div>
 
       <div class="card">
@@ -211,7 +218,7 @@ th:first-child,td:first-child{text-align:left}
           <summary>Procedure</summary>
           <ol id="procA">
             <li>Fill one cuvette with distilled water (the blank) and one with 1.0 × 10⁻⁵ M crystal violet (5.0 mL of stock diluted to 10.0 mL).</li>
-            <li>Insert the blank and zero the instrument. Then set the wavelength to 400 nm, insert the sample, and record its absorbance.</li>
+            <li>Insert the blank and press ZERO. Then set the wavelength to 400 nm, insert the sample, and record its absorbance.</li>
             <li>Repeat every 25 nm up to 700 nm.</li>
             <li>Optional: take extra readings every 5 nm near the highest absorbance.</li>
             <li>Choose the wavelength of maximum absorbance, λ<sub>max</sub>, and use it for Parts B and C.</li>
@@ -270,7 +277,7 @@ th:first-child,td:first-child{text-align:left}
 (function(){
 "use strict";
 var STOCK = 2.0e-5;               // M crystal violet stock
-var BLANK_OFFSET = 0.050;         // absorbance error if the instrument was never blanked
+var BLANK_OFFSET = 0.050;         // absorbance error if the instrument was never zeroed
 var STD_ML = [1.0,2.0,3.0,4.0,5.0];
 var LOG_DT = 10, LOG_END = 600;
 
@@ -290,7 +297,7 @@ function absorb(conc, l, noisy){
 }
 
 var S = {
-  code: 1000+Math.floor(Math.random()*9000), k:0, part:"A", lambda:null, blankL:null, speed:1,
+  code: 1000+Math.floor(Math.random()*9000), k:0, part:"A", lambda:null, blankL:null, blankIn:false, speed:1,
   spec:{filled:false, scanned:false, data:[]},
   std:{prepared:false, A:[null,null,null,null,null], inCuv:null},
   runs:[], nextId:0, cur:null, view:"cur", cuvConc:0
@@ -311,11 +318,19 @@ function needLambda(){ if (S.lambda===null){ say("Set the measurement wavelength
 function runConc(r){ return 1.0e-5*Math.exp(-S.k*(r.naoh/2)*r.t); }
 
 /* ---------- Part A ---------- */
-function isBlank(){ return S.blankL!==null; }   // one blank covers every wavelength (like a scanning spectrophotometer's calibration)
-function blank(){
-  S.blankL = S.lambda===null ? 0 : S.lambda; S.cuvConc=0; S.spec.filled=false;
-  say("Blanked. Distilled water now reads 0.000 at every wavelength. You only need to blank once.");
+function isBlank(){ return S.blankL!==null; }   // one zero covers every wavelength (like a scanning spectrophotometer's calibration)
+function insertBlank(){
+  if (S.cur.running){ say("You can’t swap cuvettes during a run."); return; }
+  S.blankIn=true; S.cuvConc=0; S.spec.filled=false; S.std.inCuv=null;
+  say(isBlank() ? "Blank cuvette inserted. The instrument is already zeroed." : "Blank cuvette (distilled water) inserted. Now press ZERO on the spectrophotometer.");
   update(); render();
+}
+function zero(){
+  if (S.cur.running){ say("You can’t zero the instrument during a run."); return; }
+  if (!S.blankIn){ say("Insert the blank cuvette (distilled water) first. If you zero with crystal violet in the holder, the dye itself would read 0."); return; }
+  S.blankL = S.lambda===null ? 0 : S.lambda;
+  say("Zeroed. Distilled water now reads 0.000 at every wavelength. You only need to zero once."+(S.lambda===null?" Next, click “Go to the next wavelength” to set 400 nm.":""));
+  update(); render(); renderTeacher();
 }
 var REQ = [400,425,450,475,500,525,550,575,600,625,650,675,700];
 function measureA(){
@@ -323,11 +338,11 @@ function measureA(){
   var a = absorb(1.0e-5, S.lambda, true);
   S.spec.data = S.spec.data.filter(function(p){ return p.l!==S.lambda; });
   S.spec.data.push({l:S.lambda, a:a, ok:isBlank()});
-  S.spec.data.sort(function(x,y){ return x.l-y.l; });
-  S.spec.filled = true; S.cuvConc = 1.0e-5;
+  S.spec.data.sort(function(x,y){ return x.l-y.l; }); S.spec.lastL=S.lambda;
+  S.spec.filled = true; S.cuvConc = 1.0e-5; S.blankIn=false;
   var n = REQ.filter(function(l){ return S.spec.data.some(function(p){return p.l===l;}); }).length;
   say(isBlank() ? "A = "+a.toFixed(3)+" at "+S.lambda+" nm. "+(n<REQ.length ? "Go to the next wavelength and measure again." : "All required wavelengths are measured. Choose λmax from your data.")
-               : "A = "+a.toFixed(3)+" at "+S.lambda+" nm, but the instrument was never blanked, so this reading includes the absorbance of the cuvette and water. Blank with distilled water and measure again.");
+               : "A = "+a.toFixed(3)+" at "+S.lambda+" nm, but the instrument was never zeroed, so this reading includes the absorbance of the cuvette and water. Insert the blank, press ZERO, and measure again.");
   update(); render();
 }
 
@@ -336,7 +351,7 @@ function prep(){ S.std.prepared = true; say("Five standards prepared. Measure ea
 function measureStd(i){
   if (needLambda()) return;
   S.std.A[i] = absorb(STOCK*STD_ML[i]/10.0, S.lambda, true);
-  S.cuvConc = STOCK*STD_ML[i]/10.0; S.std.inCuv=i;
+  S.cuvConc = STOCK*STD_ML[i]/10.0; S.std.inCuv=i; S.blankIn=false;
   say("Standard "+(i+1)+" reads A = "+S.std.A[i].toFixed(3)+" at "+S.lambda+" nm.");
   update(); render();
 }
@@ -345,7 +360,7 @@ function measureStd(i){
 function startRun(){
   var r=S.cur; if (!r.cv || !r.oh || r.started) return;
   if (needLambda()) return;
-  r.started=true; r.running=true; r.t=0; r.lambda=S.lambda; r.blanked=isBlank();
+  S.blankIn=false; r.started=true; r.running=true; r.t=0; r.lambda=S.lambda; r.blanked=isBlank();
   logPoint(r);
   say("Timer started. Watch the purple color fade as crystal violet reacts with OH⁻.");
   update(); render();
@@ -371,9 +386,11 @@ function update(){
   var P=S.part;
   ["A","B","C"].forEach(function(p){ $("panel"+p).hidden = P!==p; $("proc"+p).hidden = P!==p; $("tab"+p).setAttribute("aria-selected", P===p); });
   $("setupTitle").textContent = {A:"Part A steps", B:"Part B steps", C:"Part C steps"}[P];
-  document.querySelectorAll("[data-blank]").forEach(function(b){ setStep(b, isBlank(), !(S.cur.running)); });
+  document.querySelectorAll("[data-insblank]").forEach(function(b){ setStep(b, S.blankIn || isBlank(), !S.cur.running); if (isBlank()) b.disabled=false; });
+  document.querySelectorAll("[data-zero]").forEach(function(b){ setStep(b, isBlank(), !S.cur.running); });
+  $("zeroKeyBg").setAttribute("fill", isBlank() ? "#8EF5A6" : "#FFD27A");
   var measuredHere = S.lambda!==null && S.spec.data.some(function(p){ return p.l===S.lambda && p.ok; });
-  setStep($("sMeasA"), measuredHere, S.lambda!==null);
+  setStep($("sMeasA"), measuredHere, S.lambda!==null); $("sMeasA").disabled = S.lambda===null;   // stays clickable so a reading can be retaken
   var nReq = REQ.filter(function(l){ return S.spec.data.some(function(p){return p.l===l;}); }).length;
   $("progA").textContent = "Measured "+nReq+" of "+REQ.length+" required wavelengths"+(S.spec.data.length>nReq ? " (plus "+(S.spec.data.length-nReq)+" extra)" : "")+".";
   setStep($("sPrep"), S.std.prepared, true);
@@ -424,7 +441,7 @@ function renderRig(){
   }
   $("bench").innerHTML = bench;
   var inCuv = (P==="A" && S.spec.filled) || (P==="B" && S.std.inCuv!==null) || (P==="C" && (currentView()||S.cur).started);
-  $("cuvFill").setAttribute("fill", inCuv ? cvColor(conc) : (isBlank() ? "rgba(220,235,245,.5)" : "transparent"));
+  $("cuvFill").setAttribute("fill", inCuv ? cvColor(conc) : (S.blankIn ? "rgba(220,235,245,.5)" : "transparent"));
   // display
   var a = null;
   if (S.lambda!==null){
@@ -434,7 +451,7 @@ function renderRig(){
   }
   $("lcdL").textContent = "λ  "+(S.lambda===null?"---":S.lambda)+" nm";
   $("lcdA").textContent = "A  "+(a===null?"-.---":a.toFixed(3));
-  var lb=$("lcdBlank"); lb.textContent = isBlank() ? "BLANKED" : "NOT BLANKED"; lb.setAttribute("fill", isBlank() ? "#8EF5A6" : "#FFB36B");
+  var lb=$("lcdBlank"); lb.textContent = isBlank() ? "ZEROED" : "NOT ZEROED"; lb.setAttribute("fill", isBlank() ? "#8EF5A6" : "#FFB36B");
   $("aOut").textContent = a===null ? "—" : a.toFixed(3);
   var rr = P==="C" ? (currentView()||S.cur) : null;
   $("tOut2").textContent = rr && rr.started ? Math.floor(rr.t)+" s" : "0 s";
@@ -466,6 +483,11 @@ function chart(opts){
   if (opts.vline!=null) { var vx=X(opts.vline), far=vx>X1-110; s+='<line x1="'+vx+'" x2="'+vx+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--warn)" stroke-dasharray="4 3"/><text class="axlabel" x="'+(far?vx-4:vx+4)+'" y="'+(Y0+10)+'" text-anchor="'+(far?'end':'start')+'">measuring at '+opts.vline+' nm</text>'; }
   $("chart").innerHTML = s;
 }
+function highlightPoint(l, a){
+  var X0=58,X1=428,Y0=18,Y1=214, top=Math.max(1.0, Math.ceil((Math.max.apply(null,S.spec.data.map(function(p){return p.a;}))+0.05)*10)/10);
+  var x=X0+(l-380)/(720-380)*(X1-X0), y=Y1-a/top*(Y1-Y0);
+  $("chart").insertAdjacentHTML("beforeend",'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5" fill="none" stroke="var(--warn)" stroke-width="2"/>');
+}
 function setTable(head, rows){
   $("dataHead").innerHTML = "<tr>"+head.map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr>";
   $("dataBody").innerHTML = rows.map(function(r){ return "<tr>"+r.map(function(c){return "<td>"+c+"</td>";}).join("")+"</tr>"; }).join("");
@@ -475,13 +497,17 @@ function render(){
   if (P==="A"){
     $("chartTitle").textContent="Absorbance spectrum"; $("dataTitle").textContent="Spectrum data";
     var has = S.spec.data.length>0;
-    $("chartNote").textContent = has ? "1.0 × 10⁻⁵ M crystal violet, 1.00 cm cuvette. Points are your readings." : "Set a wavelength, blank, and measure to start plotting.";
+    $("chartNote").textContent = has ? "1.0 × 10⁻⁵ M crystal violet, 1.00 cm cuvette. Points are your readings." : "Zero with the blank, set a wavelength, and measure to start plotting.";
     var top = has ? Math.max(1.0, Math.ceil((Math.max.apply(null,S.spec.data.map(function(p){return p.a;}))+0.05)*10)/10) : 1.0;
     var pts = S.spec.data.map(function(p){return [p.l,p.a];});
     chart({x:[380,720], y:[0,top], xt:[400,450,500,550,600,650,700], yt:[0,top/4,top/2,3*top/4,top], yd:2, xl:"Wavelength (nm)", yl:"Absorbance",
       line: pts, pts: pts, vline:S.lambda});
-    setTable(["Wavelength (nm)","Absorbance"], S.spec.data.map(function(p){return [p.l, p.a.toFixed(3)+(p.ok?"":" (not blanked)")];}));
-    $("dataInfo").textContent = has ? "Your readings, in order of wavelength. Remeasuring a wavelength replaces its reading." : "No readings yet.";
+    setTable(["Wavelength (nm)","Absorbance"], S.spec.data.map(function(p){return [p.l+(REQ.indexOf(p.l)<0?" (extra)":""), p.a.toFixed(3)+(p.ok?"":" (not zeroed)")];}));
+    var ni = S.spec.data.findIndex(function(p){ return p.l===S.spec.lastL; });
+    if (ni>=0){ var row=$("dataBody").rows[ni]; row.className="newrow";
+      var w=row.closest(".tablewrap"); var top=row.offsetTop-w.clientHeight/2; w.scrollTop=Math.max(0,top);
+      var np=S.spec.data[ni]; highlightPoint(np.l, np.a); }
+    $("dataInfo").textContent = has ? "Your readings, in order of wavelength. The newest reading is highlighted. Extra readings are marked (extra). Remeasuring a wavelength replaces its reading." : "No readings yet.";
   }
   if (P==="B"){
     $("chartTitle").textContent="Absorbance of the standards"; $("dataTitle").textContent="Standards";
@@ -547,8 +573,8 @@ function keyHTML(code){
 function renderTeacher(){
   if ($("teacher").hidden) return;
   var h = keyHTML(S.code);
-  if (S.lambda!==null) h += '<p class="note">At the set wavelength ('+S.lambda+' nm), ε = '+Math.round(eps(S.lambda))+' M⁻¹ cm⁻¹. Absorbance noise is about ±0.0015. Skipping the blank adds '+BLANK_OFFSET.toFixed(3)+' to every reading.</p>';
-  if (S.runs.length){ h+='<ul>'; S.runs.forEach(function(r){ h+='<li>Run '+r.id+': '+describeRun(r)+(r.blanked?'':' (not blanked)')+'</li>'; }); h+='</ul>'; }
+  if (S.lambda!==null) h += '<p class="note">At the set wavelength ('+S.lambda+' nm), ε = '+Math.round(eps(S.lambda))+' M⁻¹ cm⁻¹. Absorbance noise is about ±0.0015. Skipping the zero adds '+BLANK_OFFSET.toFixed(3)+' to every reading.</p>';
+  if (S.runs.length){ h+='<ul>'; S.runs.forEach(function(r){ h+='<li>Run '+r.id+': '+describeRun(r)+(r.blanked?'':' (not zeroed)')+'</li>'; }); h+='</ul>'; }
   $("tOut").innerHTML = h;
 }
 function checkHash(){ $("teacher").hidden = location.hash!=="#teacher"; renderTeacher(); }
@@ -562,7 +588,10 @@ function checkHash(){ $("teacher").hidden = location.hash!=="#teacher"; renderTe
   say({A:"Part A: find the wavelength crystal violet absorbs most strongly.", B:"Part B: measure the absorbance of five standards to build a calibration curve.", C:"Part C: mix crystal violet with NaOH and record the absorbance as the color fades."}[S.part]);
   update(); render();
 }; });
-document.querySelectorAll("[data-blank]").forEach(function(b){ b.onclick=blank; });
+document.querySelectorAll("[data-insblank]").forEach(function(b){ b.onclick=insertBlank; });
+document.querySelectorAll("[data-zero]").forEach(function(b){ b.onclick=zero; });
+$("zeroKey").addEventListener("click", zero);
+$("zeroKey").addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); zero(); } });
 $("sMeasA").onclick=measureA; $("sPrep").onclick=prep;
 $("bNext25").onclick=function(){
   if (S.cur.running) return;
@@ -573,14 +602,18 @@ $("bNext25").onclick=function(){
   update(); render(); renderTeacher();
 };
 $("bClearStd").onclick=function(){ S.std.A=[null,null,null,null,null]; S.std.inCuv=null; S.cuvConc=0; say("Standard readings cleared. Measure them again."); update(); render(); };
-$("bLam").onclick=function(){
+function setLambdaFromBox(){
   var v=parseInt($("lamIn").value,10);
+  if (v===S.lambda) return;
   if (!(v>=380 && v<=720)){ say("Enter a wavelength from 380 to 720 nm."); return; }
   if (S.cur.running){ say("You can’t change the wavelength during a run."); return; }
   var changed = S.lambda!==null && S.lambda!==v && S.std.A.some(function(a){return a!==null;});
   S.lambda=v; say("Measurement wavelength set to "+v+" nm."+(changed?" Your standard readings were taken at a different wavelength, so clear and remeasure them.":""));
   update(); render(); renderTeacher();
-};
+}
+$("bLam").onclick=setLambdaFromBox;
+$("lamIn").addEventListener("keydown", function(e){ if (e.key==="Enter"){ e.preventDefault(); setLambdaFromBox(); } });
+$("lamIn").addEventListener("change", setLambdaFromBox);
 $("selNaOH").onchange=function(){ if(!S.cur.oh) S.cur.naoh=parseFloat(this.value); };
 $("sCV").onclick=function(){ S.cur.cv=true; say("10.0 mL of 2.0 × 10⁻⁵ M crystal violet measured."); update(); };
 $("sOH").onclick=function(){ S.cur.naoh=parseFloat($("selNaOH").value); S.cur.oh=true; say("10.0 mL of "+$("selNaOH").value+" M NaOH measured."); update(); };
