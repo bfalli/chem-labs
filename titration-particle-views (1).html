@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Titrations at the Particle Level</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --panel:#FFFFFF; --ink:#1A1F26; --muted:#58616C; --line:#CDD3DA;
+  --accent:#2F4B7C; --accent-ink:#FFFFFF; --accent-soft:#E5EBF5;
+  --good:#1D6F48; --good-soft:#E2F2E9; --bad:#A3361F; --bad-soft:#FBE6E1;
+  --glass:#7B8A97; --glass-fill:rgba(205,222,234,.25); --steel:#9AA5B0; --steel-dark:#5E6A75;
+  --grid:#E3E7EC; --label:#1A1F26; --box:#FFFFFF;
+  color-scheme: light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161B; --panel:#1B2128; --ink:#E6EBF0; --muted:#9DA8B3; --line:#323C47;
+    --accent:#9DB7E6; --accent-ink:#0F1A2B; --accent-soft:#1F2A3A;
+    --good:#7FD1A6; --good-soft:#18302A; --bad:#F2A08E; --bad-soft:#3A201A;
+    --glass:#A8B6C2; --glass-fill:rgba(160,185,205,.10); --steel:#6F7B87; --steel-dark:#4B5660;
+    --grid:#28313B; --label:#E6EBF0; --box:#0F1318; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161B; --panel:#1B2128; --ink:#E6EBF0; --muted:#9DA8B3; --line:#323C47;
+  --accent:#9DB7E6; --accent-ink:#0F1A2B; --accent-soft:#1F2A3A;
+  --good:#7FD1A6; --good-soft:#18302A; --bad:#F2A08E; --bad-soft:#3A201A;
+  --glass:#A8B6C2; --glass-fill:rgba(160,185,205,.10); --steel:#6F7B87; --steel-dark:#4B5660;
+  --grid:#28313B; --label:#E6EBF0; --box:#0F1318; color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;margin:0}
+header{max-width:1280px;margin:0 auto;padding:22px 20px 8px}
+header h1{font-size:clamp(1.5rem,3.2vw,2.15rem)}
+header p{margin:6px 0 0;color:var(--muted);max-width:76ch}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 20px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tab{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:1.15rem;margin-bottom:6px}
+.eqn{font-size:1.05rem;font-weight:700;margin:2px 0 4px;overflow-x:auto}
+.note{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+#rig{width:100%;max-height:62vh;display:block;margin:0 auto}
+.readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.readout{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.readout span{display:block;color:var(--muted);font-size:.8rem}
+.readout b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{appearance:none;border:1.5px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]{width:100%;accent-color:var(--accent)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:.92rem;margin-top:8px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.partwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media (max-width:640px){.partwrap{grid-template-columns:1fr}}
+#parts{width:100%;max-width:440px;display:block;border:2px solid var(--ink);border-radius:4px;background:var(--box)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+th{font-size:.82rem;color:var(--muted)}
+td.n{text-align:right;font-weight:700}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.cp{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:.92rem;padding:7px 12px;border-radius:999px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.cp .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.cp.here{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.cp.done .dot{background:var(--good)}
+.qcard h3{font-size:1.05rem;margin:0 0 4px}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:none}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.opt input{margin-top:4px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.why{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:.95rem}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vopt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.vopt svg{width:100%;border:1.5px solid var(--ink);background:var(--box);border-radius:3px}
+.vopt.right{border-color:var(--good);background:var(--good-soft)}
+.vopt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:860px){.lower{grid-template-columns:1fr}}
+#chart{width:100%;display:block}
+.charttabs{display:flex;gap:6px;margin-bottom:6px}
+.charttabs .tab{padding:5px 12px;font-size:.9rem}
+.score{font-weight:700}
+.glass{fill:var(--glass-fill);stroke:var(--glass);stroke-width:1.6}
+.steel{fill:var(--steel)}
+.tick{stroke:var(--label);stroke-width:.8}
+.ticklabel{fill:var(--label);font-size:9px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.axis{stroke:var(--muted);stroke-width:1}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axlabel{fill:var(--muted);font-size:11px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Titrations at the particle level</h1>
+  <p>Run a titration and watch the particles in the flask change. Stop at each checkpoint, from the start through past the equivalence point, and compare the amounts of each species.</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Reaction">
+    <button class="tab" role="tab" data-rx="redox" aria-selected="true">H₂O₂ titrated with KMnO₄</button>
+    <button class="tab" role="tab" data-rx="ab" aria-selected="false">NH₃ titrated with HCl</button>
+  </div>
+
+  <section class="card" aria-labelledby="rxTitle">
+    <h2 id="rxTitle"></h2>
+    <p class="eqn" id="rxEq"></p>
+    <p class="note" id="rxSetup"></p>
+  </section>
+
+  <div class="top">
+    <section class="card" aria-label="Titration apparatus">
+      <svg id="rig" viewBox="0 0 260 420" role="img" aria-label="Buret above an Erlenmeyer flask">
+        <defs><clipPath id="fclip"><path d="M115 300 L115 330 L66 396 Q62 402 70 402 L190 402 Q198 402 194 396 L145 330 L145 300 Z"/></clipPath>
+        <clipPath id="bclip"><rect x="123" y="16" width="14" height="236"/></clipPath></defs>
+        <rect class="steel" x="20" y="404" width="210" height="10" rx="3"/>
+        <rect class="steel" x="40" y="10" width="7" height="396"/>
+        <rect class="steel" x="45" y="90" width="78" height="5"/>
+        <rect id="bLiq" clip-path="url(#bclip)" x="123" y="16" width="14" height="236"/>
+        <rect class="glass" x="122" y="14" width="16" height="240" rx="3"/>
+        <g id="bTicks"></g>
+        <rect fill="var(--steel-dark)" x="116" y="254" width="28" height="10" rx="3"/>
+        <path class="glass" d="M126 264 L128.5 292 L131.5 292 L134 264 Z"/>
+        <g clip-path="url(#fclip)"><rect id="fLiq" x="60" y="402" width="140" height="0"/><ellipse id="blob" cx="130" cy="380" rx="16" ry="6" opacity="0"/></g>
+        <path class="glass" d="M115 300 L115 330 L66 396 Q62 402 70 402 L190 402 Q198 402 194 396 L145 330 L145 300 Z"/>
+        <g id="drops"></g>
+      </svg>
+      <div class="readouts">
+        <div class="readout"><span id="titrantName">Titrant added</span><b id="vOut">0.00 mL</b></div>
+        <div class="readout"><span id="r2Name">Flask</span><b id="r2Out">—</b></div>
+      </div>
+      <label for="vSlider" class="note" style="display:block;margin-top:10px">Volume of titrant added</label>
+      <input id="vSlider" type="range" min="0" max="25" step="0.05" value="0">
+      <div class="ctrls">
+        <button class="btn primary" id="bPlay">Start adding</button>
+        <button class="btn" id="bMinus">−0.50 mL</button>
+        <button class="btn" id="bPlus">+0.50 mL</button>
+        <button class="btn" id="bReset">Reset</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="autoStop" checked> Pause at each checkpoint</label>
+    </section>
+
+    <section class="card" aria-labelledby="pTitle">
+      <h2 id="pTitle">Particle view of the flask</h2>
+      <div class="partwrap">
+        <svg id="parts" viewBox="0 0 400 300" role="img" aria-label="Particle diagram of the flask contents"></svg>
+        <div>
+          <table><thead><tr><th>Species</th><th style="text-align:right">Particles</th></tr></thead><tbody id="counts"></tbody></table>
+          <p class="note" id="notShown"></p>
+          <p class="note" id="perParticle"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="steps" id="steps" role="group" aria-label="Checkpoints"></div>
+
+  <section class="card qcard" aria-labelledby="qTitle">
+    <h3 id="qTitle"></h3>
+    <p class="note" id="qSub"></p>
+    <div id="qs"></div>
+    <p class="score" id="score"></p>
+  </section>
+
+  <div class="lower">
+    <section class="card" aria-labelledby="cTitle">
+      <h2 id="cTitle">Amounts in the flask</h2>
+      <div class="charttabs" id="chartTabs">
+        <button class="tab" data-chart="amt" aria-selected="true">Amounts</button>
+        <button class="tab" data-chart="ph" aria-selected="false">pH curve</button>
+      </div>
+      <svg id="chart" viewBox="0 0 460 290" aria-label="Graph of the titration"></svg>
+    </section>
+    <section class="card" aria-labelledby="hTitle">
+      <h2 id="hTitle">How to read this lab</h2>
+      <p class="note" id="howText"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var Kw=1e-14, Kb=1.8e-5, Ka=Kw/Kb;
+
+/* ---------- species styling ---------- */
+var SP = {
+  H2O2:{label:"H₂O₂", fill:"#FFFFFF", text:"#1A1F26"},
+  MnO4:{label:"MnO₄⁻", fill:"#6B1F7A", text:"#FFFFFF"},
+  Mn:{label:"Mn²⁺", fill:"#F6DCE6", text:"#1A1F26"},
+  NH3:{label:"NH₃", fill:"#D8E8FA", text:"#1A1F26"},
+  NH4:{label:"NH₄⁺", fill:"#2F6FB0", text:"#FFFFFF"},
+  Cl:{label:"Cl⁻", fill:"#CFEBD2", text:"#1A1F26"},
+  H3O:{label:"H₃O⁺", fill:"#C2412A", text:"#FFFFFF"}
+};
+
+/* ---------- reactions ---------- */
+var RX = {
+  redox:{
+    title:"Hydrogen peroxide titrated with acidified potassium permanganate",
+    eq:"5 H₂O₂(aq) + 2 MnO₄⁻(aq) + 6 H⁺(aq) → 2 Mn²⁺(aq) + 8 H₂O(l) + 5 O₂(g)",
+    setup:"Flask: 5.00 mL of 0.200 M H₂O₂ (1.00 mmol). Buret: 0.0200 M KMnO₄ in acid. Equivalence point: 20.00 mL.",
+    titrant:"KMnO₄ added", r2:"Flask color",
+    notShown:"Not shown: H₂O, H⁺, K⁺, and O₂ (it bubbles out as a gas).",
+    per:"Each particle represents 0.050 mmol. The view updates every 5.00 mL (2 MnO₄⁻ added).",
+    species:["H2O2","MnO4","Mn"], base:5, step:5, veq:20, buretColor:"#4A0B52",
+    counts:function(V){ var n=Math.floor(V/5+1e-9)*2; var used=Math.min(n,8); return {H2O2:20-used*2.5, MnO4:Math.max(0,n-8), Mn:used}; },
+    mmol:function(V){ var a=0.02*V; return {H2O2:Math.max(0,1-2.5*a), Mn:Math.min(a,0.4), MnO4:Math.max(0,a-0.4)}; },
+    how:"Before the equivalence point, every MnO₄⁻ ion that drips in is reduced to Mn²⁺ by the H₂O₂ in the flask, so the solution stays colorless. Each 2 MnO₄⁻ use up 5 H₂O₂. At the equivalence point all the H₂O₂ is gone, so the next drop of MnO₄⁻ has nothing to react with and the flask turns pink.",
+    checkpoints:[
+      {key:"start", label:"Start", V:0, title:"Start: before any KMnO₄ is added", qs:[
+        {q:"What is the color of the solution in the flask?", o:["Colorless","Pale pink","Dark purple"], a:0, why:"Only H₂O₂ (and water) is in the flask, and H₂O₂ is colorless."},
+        {q:"How many MnO₄⁻ particles must be added to react with all 20 H₂O₂ particles?", o:["4","8","20","50"], a:1, why:"The mole ratio is 2 MnO₄⁻ : 5 H₂O₂, so 20 H₂O₂ × 2/5 = 8 MnO₄⁻."}
+      ]},
+      {key:"before", label:"Before halfway", V:5, title:"Before halfway: 5.00 mL added (2 MnO₄⁻)", qs:[
+        {q:"Compare the number of H₂O₂ particles remaining with the number of Mn²⁺ particles formed.", o:["H₂O₂ > Mn²⁺","H₂O₂ = Mn²⁺","H₂O₂ < Mn²⁺"], a:0, why:"2 MnO₄⁻ react with 5 H₂O₂, leaving 15 H₂O₂ and forming 2 Mn²⁺."},
+        {q:"How many MnO₄⁻ particles are in the flask?", o:["0","2","5"], a:0, why:"Every MnO₄⁻ added so far has reacted, because H₂O₂ is still in excess. That is why the flask stays colorless."},
+        {q:"Which reactant is limiting at this point?", o:["MnO₄⁻","H₂O₂","Neither"], a:0, why:"All of the added MnO₄⁻ is used up while H₂O₂ remains, so MnO₄⁻ is limiting before the equivalence point."}
+      ]},
+      {key:"half", label:"Halfway", V:10, title:"Halfway to equivalence: 10.00 mL added (4 MnO₄⁻)", views:true, qs:[
+        {q:"Compare the H₂O₂ remaining now with the H₂O₂ at the start.", o:["Half as much","One-quarter as much","The same"], a:0, why:"4 MnO₄⁻ have used up 4 × 5/2 = 10 H₂O₂, leaving 10 of the original 20."},
+        {q:"Compare the number of Mn²⁺ particles with the number of MnO₄⁻ particles added.", o:["Mn²⁺ = MnO₄⁻ added","Mn²⁺ > MnO₄⁻ added","Mn²⁺ < MnO₄⁻ added"], a:0, why:"Each MnO₄⁻ becomes one Mn²⁺ (2 : 2 in the equation), so 4 Mn²⁺ have formed."}
+      ]},
+      {key:"beyond", label:"Beyond halfway", V:15, title:"Beyond halfway: 15.00 mL added (6 MnO₄⁻)", qs:[
+        {q:"Compare the number of H₂O₂ particles with the number of Mn²⁺ particles.", o:["H₂O₂ > Mn²⁺","H₂O₂ = Mn²⁺","H₂O₂ < Mn²⁺"], a:2, why:"6 MnO₄⁻ have used 15 H₂O₂, leaving 5 H₂O₂, and formed 6 Mn²⁺."},
+        {q:"How many more MnO₄⁻ particles are needed to reach the equivalence point?", o:["1","2","5"], a:1, why:"5 H₂O₂ remain, which need 5 × 2/5 = 2 MnO₄⁻."}
+      ]},
+      {key:"eq", label:"Equivalence", V:20, title:"Equivalence point: 20.00 mL added (8 MnO₄⁻)", qs:[
+        {q:"Compare the moles of MnO₄⁻ added with the moles of H₂O₂ that were in the flask at the start.", o:["MnO₄⁻ added = 2/5 of the original H₂O₂","MnO₄⁻ added = original H₂O₂","MnO₄⁻ added = 5/2 of the original H₂O₂"], a:0, why:"At the equivalence point the reactants have been mixed in the stoichiometric ratio: 8 MnO₄⁻ for 20 H₂O₂, which is 2 : 5."},
+        {q:"Which species are present in the flask (other than H₂O, H⁺, and K⁺)?", o:["Mn²⁺ only","Mn²⁺ and H₂O₂","Mn²⁺ and MnO₄⁻"], a:0, why:"All H₂O₂ and all added MnO₄⁻ have reacted. Only the product Mn²⁺ remains (the O₂ has bubbled out)."},
+        {q:"What will the next drop of KMnO₄ do to the color of the flask?", o:["Turn it faint pink","Nothing; it stays colorless","Turn it brown"], a:0, why:"No H₂O₂ is left to reduce the next MnO₄⁻, so it stays in solution and its color shows. That first lasting pink is the endpoint."}
+      ]},
+      {key:"past", label:"Past equivalence", V:25, title:"Past equivalence: 25.00 mL added (10 MnO₄⁻)", qs:[
+        {q:"Compare the number of Mn²⁺ particles now with the number at the equivalence point.", o:["The same","More","Fewer"], a:0, why:"With no H₂O₂ left, the extra MnO₄⁻ cannot react, so no more Mn²⁺ forms. It stays at 8."},
+        {q:"Compare the number of MnO₄⁻ particles with the number of Mn²⁺ particles.", o:["MnO₄⁻ < Mn²⁺","MnO₄⁻ = Mn²⁺","MnO₄⁻ > Mn²⁺"], a:0, why:"Only the 2 MnO₄⁻ added after equivalence remain, compared with 8 Mn²⁺."},
+        {q:"What causes the color of the solution now?", o:["Excess MnO₄⁻","Mn²⁺","H₂O₂"], a:0, why:"MnO₄⁻ is intensely colored. Mn²⁺ is nearly colorless at this concentration, and H₂O₂ is colorless."}
+      ]}
+    ],
+    viewQ:{q:"Which particle view best represents the mixture halfway to the equivalence point?", opts:[
+      {H2O2:10, Mn:4}, {H2O2:20, MnO4:4}, {H2O2:16, Mn:4}, {H2O2:10, Mn:4, MnO4:4}], a:0,
+      why:"Halfway, 4 MnO₄⁻ have reacted with 10 H₂O₂ to form 4 Mn²⁺. Ten H₂O₂ remain and no MnO₄⁻ is left over."}
+  },
+  ab:{
+    title:"Ammonia titrated with hydrochloric acid",
+    eq:"NH₃(aq) + H₃O⁺(aq) → NH₄⁺(aq) + H₂O(l)",
+    setup:"Flask: 20.00 mL of 0.100 M NH₃ (2.00 mmol) with methyl red indicator. Buret: 0.100 M HCl. Equivalence point: 20.00 mL.",
+    titrant:"HCl added", r2:"pH",
+    notShown:"Not shown: H₂O. HCl is a strong acid, so it enters as H₃O⁺ and Cl⁻. The small amount of NH₃ that ionizes on its own is not shown.",
+    per:"Each particle represents 0.25 mmol. The view updates every 2.50 mL (1 HCl added).",
+    species:["NH3","NH4","Cl","H3O"], base:20, step:2.5, veq:20, buretColor:"rgba(205,225,240,.85)",
+    counts:function(V){ var n=Math.floor(V/2.5+1e-9); var used=Math.min(n,8); return {NH3:8-used, NH4:used, Cl:n, H3O:Math.max(0,n-8)}; },
+    mmol:function(V){ var a=0.1*V; return {NH3:Math.max(0,2-a), NH4:Math.min(a,2), Cl:a, H3O:Math.max(0,a-2)}; },
+    how:"Each H₃O⁺ that drips in transfers a proton to an NH₃ molecule, forming NH₄⁺. Cl⁻ is a spectator ion, so its count simply rises with every drop. Halfway to equivalence, [NH₃] = [NH₄⁺] and pH = pKₐ of NH₄⁺ (9.25). At equivalence the flask holds only NH₄⁺ and Cl⁻, and the weak acid NH₄⁺ makes the solution acidic (pH about 5.3).",
+    checkpoints:[
+      {key:"start", label:"Start", V:0, title:"Start: before any HCl is added", qs:[
+        {q:"Is the solution in the flask acidic, neutral, or basic?", o:["Basic","Neutral","Acidic"], a:0, why:"NH₃ is a weak base. It accepts protons from water, making OH⁻, so the pH is about 11."},
+        {q:"How many H₃O⁺ particles must be added to react with all 8 NH₃ particles?", o:["4","8","16"], a:1, why:"NH₃ and H₃O⁺ react in a 1 : 1 ratio, so 8 H₃O⁺ are needed."}
+      ]},
+      {key:"before", label:"Before halfway", V:5, title:"Before halfway: 5.00 mL added (2 HCl)", qs:[
+        {q:"Compare the number of NH₃ particles with the number of NH₄⁺ particles.", o:["NH₃ > NH₄⁺","NH₃ = NH₄⁺","NH₃ < NH₄⁺"], a:0, why:"2 H₃O⁺ have converted 2 NH₃ to NH₄⁺, leaving 6 NH₃."},
+        {q:"Compare the number of NH₄⁺ particles with the number of Cl⁻ particles.", o:["NH₄⁺ = Cl⁻","NH₄⁺ > Cl⁻","NH₄⁺ < Cl⁻"], a:0, why:"Every HCl added brings one Cl⁻, and (before equivalence) every H₃O⁺ forms one NH₄⁺."},
+        {q:"How many H₃O⁺ particles are in the flask?", o:["0","2","6"], a:0, why:"NH₃ is in excess, so each H₃O⁺ added reacts immediately. H₃O⁺ is the limiting reactant before equivalence."}
+      ]},
+      {key:"half", label:"Halfway", V:10, title:"Halfway to equivalence: 10.00 mL added (4 HCl)", views:true, qs:[
+        {q:"Compare the number of NH₃ particles with the number of NH₄⁺ particles.", o:["NH₃ = NH₄⁺","NH₃ > NH₄⁺","NH₃ < NH₄⁺"], a:0, why:"Half of the original 8 NH₃ have been converted, so there are 4 NH₃ and 4 NH₄⁺."},
+        {q:"How does the pH at this point compare with the pKₐ of NH₄⁺ (9.25)?", o:["pH = pKₐ","pH > pKₐ","pH < pKₐ"], a:0, why:"When [NH₃] = [NH₄⁺], the log term in pH = pKₐ + log([NH₃]/[NH₄⁺]) is zero, so pH = pKₐ. This buffer resists pH changes best here."}
+      ]},
+      {key:"beyond", label:"Beyond halfway", V:15, title:"Beyond halfway: 15.00 mL added (6 HCl)", qs:[
+        {q:"Compare the number of NH₃ particles with the number of NH₄⁺ particles.", o:["NH₃ > NH₄⁺","NH₃ = NH₄⁺","NH₃ < NH₄⁺"], a:2, why:"6 NH₃ have been converted to NH₄⁺, leaving 2 NH₃."},
+        {q:"How does the pH compare with the pKₐ of NH₄⁺ (9.25)?", o:["pH > pKₐ","pH = pKₐ","pH < pKₐ"], a:2, why:"[NH₄⁺] > [NH₃], so log([NH₃]/[NH₄⁺]) is negative and the pH is below pKₐ (about 8.8)."}
+      ]},
+      {key:"eq", label:"Equivalence", V:20, title:"Equivalence point: 20.00 mL added (8 HCl)", qs:[
+        {q:"Compare the moles of H₃O⁺ added with the moles of NH₃ that were in the flask at the start.", o:["Equal","Half as many","Twice as many"], a:0, why:"For a 1 : 1 reaction, the equivalence point is reached when moles of acid added equal the original moles of base."},
+        {q:"Which species are present in the flask (other than H₂O)?", o:["NH₄⁺ and Cl⁻ only","NH₃, NH₄⁺, and Cl⁻","NH₄⁺, Cl⁻, and H₃O⁺"], a:0, why:"All NH₃ and all added H₃O⁺ have reacted. Only NH₄⁺ and the spectator Cl⁻ remain (in equal numbers)."},
+        {q:"Is the solution at the equivalence point acidic, neutral, or basic?", o:["Acidic","Neutral","Basic"], a:0, why:"NH₄⁺ is a weak acid that donates protons to water, so the pH is about 5.3, below 7."}
+      ]},
+      {key:"past", label:"Past equivalence", V:25, title:"Past equivalence: 25.00 mL added (10 HCl)", qs:[
+        {q:"Compare the number of NH₄⁺ particles now with the number at the equivalence point.", o:["The same","More","Fewer"], a:0, why:"No NH₃ is left, so the extra H₃O⁺ cannot form any more NH₄⁺. It stays at 8."},
+        {q:"Compare the number of Cl⁻ particles with the number of NH₄⁺ particles.", o:["Cl⁻ > NH₄⁺","Cl⁻ = NH₄⁺","Cl⁻ < NH₄⁺"], a:0, why:"Cl⁻ keeps increasing with every drop of HCl (10 total), but NH₄⁺ stopped at 8."},
+        {q:"What mainly determines the pH now?", o:["Excess H₃O⁺","NH₄⁺","NH₃"], a:0, why:"Excess strong acid (H₃O⁺) is far more acidic than the weak acid NH₄⁺, so it controls the pH (about 1.9)."}
+      ]}
+    ],
+    viewQ:{q:"Which particle view best represents the mixture halfway to the equivalence point?", opts:[
+      {NH3:4, NH4:4, Cl:4}, {NH3:8, H3O:4, Cl:4}, {NH3:4, NH4:4, Cl:4, H3O:4}, {NH3:6, NH4:2, Cl:2}], a:0,
+      why:"Halfway, 4 H₃O⁺ have converted 4 NH₃ into 4 NH₄⁺, leaving 4 NH₃. The 4 Cl⁻ from the HCl remain as spectators, and no H₃O⁺ is left over."}
+  }
+};
+// show the view options in a fixed, shuffled order (A–D) so the correct answer is not always first
+var VIEW_ORDER = {redox:[2,0,3,1], ab:[1,3,0,2]};
+
+/* ---------- state ---------- */
+var S = {rx:"redox", V:0, playing:false, chart:"amt", answers:{redox:{}, ab:{}}, cp:0};
+
+/* ---------- particle slots (stable positions) ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function slots(seed, W, H, n, cols, rows, r){
+  var rnd=mulberry32(seed), out=[], cw=W/cols, ch=H/rows, cells=[];
+  for (var i=0;i<cols*rows;i++) cells.push(i);
+  for (i=cells.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=cells[i]; cells[i]=cells[j]; cells[j]=t; }
+  for (i=0;i<n && i<cells.length;i++){
+    var c=cells[i]%cols, w=Math.floor(cells[i]/cols);
+    out.push([c*cw+cw/2+(rnd()-.5)*(cw-2*r-4), w*ch+ch/2+(rnd()-.5)*(ch-2*r-4)]);
+  }
+  return out;
+}
+var MAIN = slots(7, 400, 300, 30, 6, 5, 24);
+
+// assign species to slots so particles stay put as the reaction proceeds
+function layout(rx, c){
+  var list=[];
+  if (rx==="redox"){
+    var used = 20 - c.H2O2;               // H2O2 consumed
+    for (var i=0;i<20;i++){ if (i>=used) list.push([i,"H2O2"]); }
+    for (i=0;i<c.Mn;i++) list.push([Math.round(i*2.5),"Mn"]);   // Mn2+ appears where H2O2 was used
+    for (i=0;i<c.MnO4;i++) list.push([20+i,"MnO4"]);
+  } else {
+    for (i=0;i<8;i++) list.push([i, i<c.NH4 ? "NH4" : "NH3"]);
+    for (i=0;i<c.Cl;i++) list.push([8+i,"Cl"]);
+    for (i=0;i<c.H3O;i++) list.push([18+i,"H3O"]);
+  }
+  return list;
+}
+function particle(x,y,r,sp,fs){
+  var s=SP[sp];
+  return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+s.fill+'" stroke="#1A1F26" stroke-width="1.4"/>'+
+    '<text x="'+x.toFixed(1)+'" y="'+(y+fs*0.36).toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="'+s.text+'" font-family="Atkinson Hyperlegible,system-ui,sans-serif">'+s.label+'</text>';
+}
+function drawMain(){
+  var R=RX[S.rx], c=R.counts(S.V), s="";
+  layout(S.rx,c).forEach(function(p){ var pos=MAIN[p[0]]; s+=particle(pos[0],pos[1],23,p[1],12); });
+  $("parts").innerHTML = s;
+  var h="";
+  R.species.forEach(function(k){ h+='<tr><td><span class="swatch" style="background:'+SP[k].fill+'"></span>'+SP[k].label+'</td><td class="n">'+(c[k]||0)+'</td></tr>'; });
+  $("counts").innerHTML = h;
+}
+function miniView(counts, seed){
+  var keys=Object.keys(counts), n=0; keys.forEach(function(k){n+=counts[k];});
+  var pos=slots(seed, 200, 150, n, 6, 5, 11), s="", i=0;
+  keys.forEach(function(k){ for (var j=0;j<counts[k];j++){ var p=pos[i++]; s+=particle(p[0],p[1],11,k,6); } });
+  return '<svg viewBox="0 0 200 150" role="img" aria-label="Particle view option">'+s+'</svg>';
+}
+
+/* ---------- apparatus ---------- */
+(function(){ var s=""; for (var i=0;i<=50;i++){ var y=24+i*4.5, len=(i%5===0)?6:3; s+='<line class="tick" x1="123" x2="'+(123+len)+'" y1="'+y+'" y2="'+y+'"/>'; if(i%10===0) s+='<text class="ticklabel" x="141" y="'+(y+3)+'">'+i+'</text>'; } $("bTicks").innerHTML=s; })();
+function flaskColor(){
+  var R=RX[S.rx], V=S.V;
+  if (S.rx==="redox"){
+    var ex = Math.max(0, 0.02*(V-20))/(5+V);   // M of excess MnO4-
+    if (ex<=0) return "rgba(214,230,242,.35)";
+    var t = Math.min(1, Math.log10(ex/2e-6)/Math.log10(4e-3/2e-6));
+    var a = 0.45+0.5*t, r=Math.round(240-150*t), g=Math.round(170-150*t), b=Math.round(210-80*t);
+    return "rgba("+r+","+g+","+b+","+a.toFixed(2)+")";
+  }
+  var p=pH(V), f=Math.max(0,Math.min(1,(p-4.4)/(6.2-4.4)));   // methyl red: red below 4.4, yellow above 6.2
+  var r2=Math.round(214+(245-214)*f), g2=Math.round(48+(196-48)*f), b2=Math.round(60+(40-60)*f);
+  return "rgba("+r2+","+g2+","+b2+",0.78)";
+}
+function pH(V){
+  var Vt=20+V, CN=2.0/Vt, CCl=0.1*V/Vt, lo=-14, hi=0;
+  for (var i=0;i<70;i++){ var m=(lo+hi)/2, h=Math.pow(10,m), f=h+CN*h/(h+Ka)-Kw/h-CCl; if (f>0) hi=m; else lo=m; }
+  return -(lo+hi)/2;
+}
+var drops=[], blob=0;
+function drawRig(dt){
+  var R=RX[S.rx], V=S.V;
+  var y=24+V*4.5; $("bLiq").setAttribute("y",y); $("bLiq").setAttribute("height",Math.max(0,256-y)); $("bLiq").setAttribute("fill",R.buretColor);
+  var vol=R.base+V, h=Math.min(90, 10+vol*1.6), fy=402-h;
+  var fl=$("fLiq"); fl.setAttribute("y",fy); fl.setAttribute("height",h); fl.setAttribute("fill",flaskColor());
+  var bl=$("blob"); bl.setAttribute("cy",fy+8); bl.setAttribute("fill", S.rx==="redox" ? "#7A1A7E" : "#D6304A"); bl.setAttribute("opacity",(blob*0.8).toFixed(2));
+  blob*=Math.exp(-dt*2.5);
+  var ds="", keep=[];
+  drops.forEach(function(d){ d.v+=700*dt; d.y+=d.v*dt; if (d.y<fy){ keep.push(d); ds+='<ellipse cx="130" cy="'+d.y.toFixed(1)+'" rx="2.4" ry="3.2" fill="'+R.buretColor+'"/>'; } });
+  drops=keep; $("drops").innerHTML=ds;
+  $("vOut").textContent = V.toFixed(2)+" mL";
+  if (S.rx==="ab") $("r2Out").textContent = pH(V).toFixed(2);
+  else $("r2Out").textContent = V<=20+1e-6 ? "colorless" : (V<20.3 ? "faint pink" : (V<21.5 ? "pink" : "purple"));
+}
+
+/* ---------- checkpoints & questions ---------- */
+function cpIndex(){ var cps=RX[S.rx].checkpoints; for (var i=0;i<cps.length;i++) if (Math.abs(S.V-cps[i].V)<0.001) return i; return -1; }
+function drawSteps(){
+  var cps=RX[S.rx].checkpoints, here=cpIndex(), h="";
+  cps.forEach(function(c,i){
+    var done = allAnswered(c);
+    h+='<button class="cp'+(i===here?' here':'')+(done?' done':'')+'" data-cp="'+i+'"><span class="dot" aria-hidden="true"></span>'+c.label+' <span class="note" style="margin:0">'+c.V.toFixed(2)+' mL</span></button>';
+  });
+  $("steps").innerHTML=h;
+  $("steps").querySelectorAll("[data-cp]").forEach(function(b){ b.onclick=function(){ goTo(RX[S.rx].checkpoints[+b.dataset.cp].V); }; });
+}
+function qid(c,i){ return c.key+":"+i; }
+function allAnswered(c){ var A=S.answers[S.rx]; for (var i=0;i<c.qs.length;i++) if (A[qid(c,i)]===undefined) return false; if (c.views && A[c.key+":v"]===undefined) return false; return true; }
+function drawQs(){
+  var R=RX[S.rx], i=cpIndex(), A=S.answers[S.rx];
+  if (i<0){
+    $("qTitle").textContent = "Keep titrating";
+    $("qSub").textContent = "Questions appear when the volume is exactly at a checkpoint. Use the checkpoint buttons above to jump there.";
+    $("qs").innerHTML=""; drawScore(); return;
+  }
+  var c=R.checkpoints[i];
+  $("qTitle").textContent = c.title;
+  $("qSub").textContent = "Use the particle view and the table to answer.";
+  var h="";
+  c.qs.forEach(function(q,k){
+    var id=qid(c,k), ans=A[id];
+    h+='<div class="q"><p>'+q.q+'</p><div class="opts" role="radiogroup">';
+    q.o.forEach(function(o,j){
+      var cls = ans===undefined ? "" : (j===q.a ? " right" : (j===ans ? " wrong" : ""));
+      h+='<label class="opt'+cls+'"><input type="radio" name="'+id+'" value="'+j+'"'+(ans!==undefined?' disabled':'')+(ans===j?' checked':'')+'><span>'+o+'</span></label>';
+    });
+    h+='</div>'+(ans!==undefined?'<div class="why"><strong>'+(ans===q.a?'Correct. ':'Not quite. ')+'</strong>'+q.why+'</div>':'')+'</div>';
+  });
+  if (c.views){
+    var vq=R.viewQ, vid=c.key+":v", vans=A[vid], order=VIEW_ORDER[S.rx], L="ABCD";
+    h+='<div class="q"><p>'+vq.q+' (H₂O'+(S.rx==="redox"?', H⁺, K⁺, and O₂ are':' is')+' not shown.)</p><div class="views">';
+    order.forEach(function(oi,j){
+      var cls = vans===undefined ? "" : (oi===vq.a ? " right" : (oi===vans ? " wrong" : ""));
+      h+='<label class="vopt'+cls+'"><input type="radio" name="'+vid+'" value="'+oi+'"'+(vans!==undefined?' disabled':'')+(vans===oi?' checked':'')+'>'+miniView(vq.opts[oi], 11+oi*7)+'<strong>'+L[j]+'</strong></label>';
+    });
+    h+='</div>'+(vans!==undefined?'<div class="why"><strong>'+(vans===vq.a?'Correct. ':'Not quite. ')+'</strong>'+vq.why+'</div>':'')+'</div>';
+  }
+  $("qs").innerHTML=h;
+  $("qs").querySelectorAll("input[type=radio]").forEach(function(r){ r.onchange=function(){ S.answers[S.rx][r.name]=+r.value; drawQs(); drawSteps(); }; });
+  drawScore();
+}
+function drawScore(){
+  var R=RX[S.rx], A=S.answers[S.rx], tot=0, right=0, done=0;
+  R.checkpoints.forEach(function(c){
+    c.qs.forEach(function(q,k){ tot++; var a=A[qid(c,k)]; if (a!==undefined){ done++; if (a===q.a) right++; } });
+    if (c.views){ tot++; var v=A[c.key+":v"]; if (v!==undefined){ done++; if (v===R.viewQ.a) right++; } }
+  });
+  $("score").textContent = "Score for this reaction: "+right+" of "+done+" answered correctly ("+done+" of "+tot+" questions answered).";
+}
+
+/* ---------- chart ---------- */
+function drawChart(){
+  var R=RX[S.rx], X0=56,X1=448,Y0=16,Y1=232, s="";
+  var phMode = S.rx==="ab" && S.chart==="ph";
+  var ymax = phMode ? 14 : (S.rx==="redox" ? 1.0 : 2.5);
+  function X(v){return X0+v/25*(X1-X0);} function Y(v){return Y1-v/ymax*(Y1-Y0);}
+  for (var v=0; v<=25; v+=5){ s+='<line class="gridline" x1="'+X(v)+'" x2="'+X(v)+'" y1="'+Y0+'" y2="'+Y1+'"/><text class="axlabel" x="'+X(v)+'" y="'+(Y1+15)+'" text-anchor="middle">'+v+'</text>'; }
+  var yt = phMode ? [0,2,4,6,8,10,12,14] : (S.rx==="redox" ? [0,0.2,0.4,0.6,0.8,1.0] : [0,0.5,1,1.5,2,2.5]);
+  yt.forEach(function(t){ s+='<line class="gridline" x1="'+X0+'" x2="'+X1+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/><text class="axlabel" x="'+(X0-6)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+t+'</text>'; });
+  s+='<line class="axis" x1="'+X0+'" x2="'+X1+'" y1="'+Y1+'" y2="'+Y1+'"/><line class="axis" x1="'+X0+'" x2="'+X0+'" y1="'+Y0+'" y2="'+Y1+'"/>';
+  s+='<text class="axlabel" x="'+((X0+X1)/2)+'" y="'+(Y1+32)+'" text-anchor="middle">Volume of '+(S.rx==="redox"?"KMnO₄":"HCl")+' added (mL)</text>';
+  s+='<text class="axlabel" transform="translate(14 '+((Y0+Y1)/2)+') rotate(-90)" text-anchor="middle">'+(phMode?"pH":"Amount in flask (mmol)")+'</text>';
+  R.checkpoints.forEach(function(c){ s+='<line x1="'+X(c.V)+'" x2="'+X(c.V)+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--muted)" stroke-dasharray="2 4" opacity=".6"/>'; });
+  if (phMode){
+    var pts=[]; for (v=0; v<=25.0001; v+=0.1) pts.push(X(v).toFixed(1)+","+Y(pH(v)).toFixed(1));
+    s+='<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="'+pts.join(" ")+'"/>';
+    s+='<line x1="'+X0+'" x2="'+X1+'" y1="'+Y(9.25)+'" y2="'+Y(9.25)+'" stroke="var(--muted)" stroke-dasharray="5 4"/><text class="axlabel" x="'+(X1-4)+'" y="'+(Y(9.25)-4)+'" text-anchor="end">pKₐ of NH₄⁺ = 9.25</text>';
+    s+='<circle cx="'+X(S.V)+'" cy="'+Y(pH(S.V))+'" r="5" fill="var(--accent)"/>';
+  } else {
+    var colors={H2O2:"#7B8A97",MnO4:"#6B1F7A",Mn:"#D46A93",NH3:"#5B8FD0",NH4:"#1F4F86",Cl:"#3B9A4E",H3O:"#C2412A"};
+    var leg=0;
+    R.species.forEach(function(k){
+      var pts=[]; for (v=0; v<=25.0001; v+=0.25) pts.push(X(v).toFixed(1)+","+Y(R.mmol(v)[k]).toFixed(1));
+      s+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="2.4" points="'+pts.join(" ")+'"/>';
+      s+='<circle cx="'+X(S.V)+'" cy="'+Y(R.mmol(S.V)[k])+'" r="4" fill="'+colors[k]+'"/>';
+      s+='<rect x="'+(X0+10+leg*84)+'" y="'+(Y1+42)+'" width="12" height="4" fill="'+colors[k]+'"/><text class="axlabel" x="'+(X0+26+leg*84)+'" y="'+(Y1+48)+'">'+SP[k].label+'</text>'; leg++;
+    });
+  }
+  s+='<line x1="'+X(S.V)+'" x2="'+X(S.V)+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--accent)" stroke-width="1.5"/>';
+  $("chart").innerHTML=s;
+}
+
+/* ---------- control ---------- */
+var lastStep=-1;
+function setV(v, fromPlay){
+  v=Math.max(0,Math.min(25,Math.round(v*100)/100));
+  var R=RX[S.rx], stepBefore=Math.floor(S.V/R.step+1e-9);
+  if (v>S.V){ drops.push({y:292,v:0}); blob=Math.min(1,blob+0.5); }
+  S.V=v; $("vSlider").value=v;
+  if (!S.playing){ $("bPlay").disabled = v>=25; $("bPlay").textContent = v>=25 ? "End of buret range" : (v===0 ? "Start adding" : "Keep adding"); }
+  var st=Math.floor(v/R.step+1e-9);
+  drawMain(); drawSteps(); drawQs(); drawChart();
+}
+function goTo(v){ stop(); animateTo(v); }
+var anim=null;
+function animateTo(target){
+  cancelAnimationFrame(anim);
+  var start=S.V, t0=performance.now(), dur=Math.min(1600, 120+Math.abs(target-start)*120);
+  function f(now){ var k=Math.min(1,(now-t0)/dur); setV(start+(target-start)*k); if (k<1) anim=requestAnimationFrame(f); }
+  anim=requestAnimationFrame(f);
+}
+function stop(){ S.playing=false; $("bPlay").textContent = S.V>=25 ? "End of buret range" : "Keep adding"; $("bPlay").disabled = S.V>=25; }
+function play(){
+  if (S.V>=25) return;
+  cancelAnimationFrame(anim);
+  S.playing=true; $("bPlay").textContent="Pause";
+}
+$("bPlay").onclick=function(){ if (S.playing) stop(); else play(); };
+$("bPlus").onclick=function(){ stop(); setV(S.V+0.5); };
+$("bMinus").onclick=function(){ stop(); setV(S.V-0.5); };
+$("bReset").onclick=function(){ stop(); setV(0); $("bPlay").textContent="Start adding"; $("bPlay").disabled=false; };
+$("vSlider").oninput=function(){ stop(); setV(parseFloat(this.value)); };
+document.querySelectorAll("[data-rx]").forEach(function(b){ b.onclick=function(){
+  stop(); S.rx=b.dataset.rx; document.querySelectorAll("[data-rx]").forEach(function(o){o.setAttribute("aria-selected", o===b);});
+  loadRx(); };
+});
+document.querySelectorAll("[data-chart]").forEach(function(b){ b.onclick=function(){ S.chart=b.dataset.chart; document.querySelectorAll("[data-chart]").forEach(function(o){o.setAttribute("aria-selected", o===b);}); drawChart(); }; });
+function loadRx(){
+  var R=RX[S.rx];
+  $("rxTitle").textContent=R.title; $("rxEq").textContent=R.eq; $("rxSetup").textContent=R.setup;
+  $("titrantName").textContent=R.titrant; $("r2Name").textContent=R.r2;
+  $("notShown").textContent=R.notShown; $("perParticle").textContent=R.per; $("howText").textContent=R.how;
+  $("chartTabs").hidden = S.rx!=="ab"; if (S.rx!=="ab") S.chart="amt";
+  document.querySelectorAll("[data-chart]").forEach(function(o){o.setAttribute("aria-selected", o.dataset.chart===S.chart);});
+  $("cTitle").textContent = S.rx==="ab" && S.chart==="ph" ? "pH curve" : "Amounts in the flask";
+  drops=[]; blob=0; setV(0); $("bPlay").textContent="Start adding"; $("bPlay").disabled=false;
+}
+
+/* ---------- loop ---------- */
+var last=performance.now(), dropTimer=0;
+function loop(now){
+  var dt=Math.min(0.1,(now-last)/1000); last=now;
+  if (S.playing){
+    // round first, so the checkpoint test sees the same value that gets stored
+    var next=Math.round((S.V+1.5*dt)*100)/100, R=RX[S.rx];
+    if ($("autoStop").checked){
+      var cps=R.checkpoints;
+      for (var i=0;i<cps.length;i++){ if (S.V<cps[i].V-1e-6 && next>=cps[i].V-1e-6){ next=cps[i].V; S.playing=false; break; } }
+    }
+    dropTimer+=dt; if (dropTimer>0.25){ dropTimer=0; drops.push({y:292,v:0}); blob=Math.min(1,blob+0.35); }
+    var vv=Math.max(0,Math.min(25,Math.round(next*100)/100));
+    S.V=vv; $("vSlider").value=vv;
+    var st=Math.floor(vv/R.step+1e-9);
+    if (st!==lastStep || !S.playing){ lastStep=st; drawMain(); drawSteps(); drawQs(); }
+    drawChart();
+    if (!S.playing || S.V>=25) stop();
+  }
+  drawRig(dt);
+  requestAnimationFrame(loop);
+}
+loadRx();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
